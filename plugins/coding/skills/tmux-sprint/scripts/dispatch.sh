@@ -96,6 +96,10 @@ for i in "${!TO[@]}"; do
     echo "    (copy it from $ASSETS_DIR/assignment-preamble.txt)" >&2
     abort=1; continue
   fi
+  # Soft check: warn (do not block) when the CONSTRAINTS block is missing.
+  if ! grep -q '^## CONSTRAINTS' "$file"; then
+    echo "⚠ $who: assignment has no '## CONSTRAINTS' block (see $ASSETS_DIR/assignment-constraints.md)" >&2
+  fi
 done
 
 [[ "$abort" -eq 0 ]] || { echo "Aborting: fix the issues above and rerun." >&2; exit 1; }
