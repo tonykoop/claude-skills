@@ -1,5 +1,13 @@
 # Changelog - tmux-sprint
 
+## v2.11.0 — 2026-11-30
+
+- Added `assets/assignment-constraints.md`, a CONSTRAINTS block for assignment
+  files: owned worktree/files, no public disclosure, no merge, no live hosts,
+  frozen artifacts, pre-push self-review, report line.
+- `dispatch.sh` warns (does not block) when an assignment has no
+  `## CONSTRAINTS` heading, so older assignment files still dispatch.
+
 ## v2.10.0 — 2026-07-30
 
 - Fixed transactional dispatch verification so echoed prompt text is no longer

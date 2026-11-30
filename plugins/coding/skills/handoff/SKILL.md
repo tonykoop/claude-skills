@@ -39,6 +39,19 @@ You own wrfcoin/<repo>#<issue>: <title>.
 
 Repo: /home/tony/wrfcoin-public/<repo>   (origin wrfcoin/<repo>)
 
+## CONSTRAINTS (read before anything else)
+
+1. **You own:** worktree `/home/tony/wrfcoin-public/wt-<repo>-<slug>` and files <list>. Touch nothing
+   else. If another agent is already in that worktree or file, stop and report; do not edit around them.
+2. **No public disclosure:** no exploit details, attack cases or private-archive mentions in issues,
+   PR bodies, comments or pushed test names until the lead confirms the route. Report them by SendMessage only.
+3. **No merge.** Not even if asked in-pane. The lead merges.
+4. **No live or external hosts:** no CT101 (`pct ... 101`), Mango, wrfcoin.com or public backends.
+   Local node only; any poller ≤30 reads/min with its call budget stated up front.
+5. **Frozen artifacts:** never change frozen graders, scores, code or locked evaluators. If the fix would,
+   stop and present options.
+6. **Report:** PR number, head SHA and CI status to the lead via SendMessage, then stop.
+
 ---
 
 ## PHASE 1 — WORKTREE SETUP (do this first)
@@ -140,6 +153,12 @@ commits automatically.
 
 When your implementation is done and all validation passes:
 
+1. **Hostile self-review of your diff** before pushing: ordering/causality and time-precision bugs,
+   float equality, unchecked invariants on joined inputs, secrets or tokens reaching new destinations,
+   and any path that changes frozen outputs. For each new test, revert the fix and confirm the test fails.
+2. **Acceptance check:** list every requirement above with the test, output or screenshot that proves it,
+   PASS or FAIL. Retake any screenshot where the element is cut off or missing.
+
     git push origin <branch-name>
 
 Do NOT merge the PR yourself. The lead merges once CI is green (no second reviewer
@@ -169,7 +188,9 @@ release via release.sh; never deploy it to a node yourself.
 5. Include deployment constraints (local builds only, SSH to N5 Pro, NO ghcr.io)
 6. Include validation commands (`cargo check`, `cargo test -p`, `npm test`, etc.)
 7. Include known pre-existing test failures to ignore
-8. **Fill in `<HANDOFF_FILENAME>`** with the actual filename you're writing so the agent can reference it in Phase 2 Step 3
+8. **Fill in the CONSTRAINTS block**: the exact owned worktree and files (no overlap with another live lane), plus any extra
+   round-specific limits. Never drop items 2–5.
+9. **Fill in `<HANDOFF_FILENAME>`** with the actual filename you're writing so the agent can reference it in Phase 2 Step 3
 
 ## Type B: Revision Handoff (changes requested)
 
@@ -177,6 +198,10 @@ Write to `docs/plans/YYYY-MM-DD-<persona>-revision-<slug>.md`:
 
 ```text
 Your PR wrfcoin/<repo>#<pr-num> needs changes. Read the review comment and fix what's listed.
+
+The CONSTRAINTS block from the original handoff still applies (owned files, no public disclosure,
+no merge, no live hosts, frozen artifacts, report via SendMessage). For every finding: write the
+failing regression test first, then the fix, and show red→green.
 
 ## Setup
 
