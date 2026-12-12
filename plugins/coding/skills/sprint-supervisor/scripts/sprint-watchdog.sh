@@ -71,7 +71,7 @@ pane_capture() {
 
 is_busy() {
   printf '%s' "$1" | grep -qE \
-    'esc to interrupt|\([0-9]+m? ?[0-9]*s .*(tokens|esc)|Running [0-9]+ shell|shells? still running|Working \(|↓ [0-9]|Compacting|thinking with|Pontificating|Processing|Generating'
+    'esc to interrupt|\([0-9]+m? ?[0-9]*s .*(tokens|esc)|Running [0-9]+ shell|Working \(|↓ [0-9]|Compacting|thinking with|Pontificating|Processing|Generating'
 }
 
 is_agent() {

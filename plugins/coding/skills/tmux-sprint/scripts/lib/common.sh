@@ -144,7 +144,7 @@ ts_submission_state() {
     '
   )"
   if printf '%s' "$after" | grep -qiE \
-    '(•|◦)[[:space:]]+(Working|Booting)|esc to interrupt|Processing|Generating|Compacting|thinking with|[·✻][[:space:]].*…[[:space:]]+\(|Running [0-9]+ shell|shells? still running|↓[[:space:]]*[0-9]'; then
+    '(•|◦)[[:space:]]+(Working|Booting)|esc to interrupt|Processing|Generating|Compacting|thinking with|[·✻][[:space:]].*…[[:space:]]+\(|Running [0-9]+ shell|↓[[:space:]]*[0-9]'; then
     echo ACTIVE
     return
   fi

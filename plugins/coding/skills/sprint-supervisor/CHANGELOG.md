@@ -1,5 +1,9 @@
 # Changelog — sprint-supervisor
 
+## v1.10.1 — 2026-12-12
+
+- Treat completed background-shell status as idle when the current prompt is free.
+
 ## v1.10.0 — 2026-12-12
 
 - Monitor durable batch events and escalate exceptions without granting permissions.

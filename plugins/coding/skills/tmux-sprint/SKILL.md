@@ -1,6 +1,6 @@
 ---
 name: tmux-sprint
-version: 2.13.0
+version: 2.13.1
 last-updated: 2026-12-12
 description: >-
   Transactional sprint-round dispatch, liveness probing, and codex-session

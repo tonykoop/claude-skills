@@ -164,7 +164,7 @@ skills:
       backups under ~/.skill-cleanup-backups/.
 
   tmux-sprint:
-    canonical_version: 2.13.0
+    canonical_version: 2.13.1
     runtime: claude
     repo_path: plugins/coding/skills/tmux-sprint
     last_updated: 2026-12-12
@@ -458,7 +458,7 @@ skills:
     notes: "v0.1.0 initial scaffold: 6-step Hollywood pre-production review workflow (table-read, structural-polish, logistical breakdown, channel-profile alignment, greenlight verdict). Refs tonykoop/claude-skills#426."
 
   sprint-supervisor:
-    canonical_version: 1.10.0
+    canonical_version: 1.10.1
     runtime: claude
     repo_path: plugins/coding/skills/sprint-supervisor
     last_updated: 2026-12-12

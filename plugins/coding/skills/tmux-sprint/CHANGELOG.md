@@ -1,5 +1,9 @@
 # Changelog - tmux-sprint
 
+## v2.13.1 — 2026-12-12
+
+- Treat completed background-shell status as idle when the current prompt is free.
+
 ## v2.13.0 — 2026-12-12
 
 - handoff 1.1.0 repeats all seven constraints in revision briefs. tmux-sprint 2.13.0 adds a nonblocking stderr warning and an assignment template.
