@@ -2,7 +2,7 @@
 
 ## v2.13.0 — 2026-12-12
 
-- Align initial and revision constraints and warn on dispatch of older briefs.
+- handoff 1.1.0 repeats all seven constraints in revision briefs. tmux-sprint 2.13.0 adds a nonblocking stderr warning and an assignment template.
 
 ## v2.12.0 — 2026-12-12
 
