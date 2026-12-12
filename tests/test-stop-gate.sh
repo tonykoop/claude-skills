@@ -209,8 +209,20 @@ done
 [ -n "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/dialog")" ] || fail "failed to block"
 [ -z "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/dialog")" ] || fail "release"
 [ -z "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/dialog")" ] || fail "same prompt rearmed"
+# Changing elapsed time or approval countdown must not rearm a released prompt.
+printf 'gpt-5 high · 42%% left · 5m ago\n' >> "$tmp/dialog"
+[ -z "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/dialog")" ] || fail "status footer change rearmed gate"
 printf 'Bash command\n  git diff\nDo you want to proceed?\n❯ 1. Yes\nEsc to cancel\n' > "$tmp/different"
 [ -n "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/different")" ] || fail "new command inherited previous release"
 printf 'Do you want to make this edit to demo.md?\n❯ 1. Yes\n' > "$tmp/edit2"
 [ -n "$(probe "$tmp/edit2")" ] || fail "missed edit question"
+for t in 60 59 58; do
+  printf 'Bash command\n  git status\nClaude Code will automatically block this request in %s\nDo you want to proceed?\n❯ 1. Yes\n' "$t" > "$tmp/timed"
+  out="$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/timed")"
+  if [ "$t" = 60 ]; then
+    [ -n "$out" ] || fail "new timed request missed"
+  else
+    [ -z "$out" ] || fail "countdown rearmed gate"
+  fi
+done
 echo "stop-gate tests passed"
