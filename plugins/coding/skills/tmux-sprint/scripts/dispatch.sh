@@ -157,9 +157,18 @@ for i in "${!TO[@]}"; do
 
   # tier 1: send + verify
   ts_send_one "$pane" "$oneliner"; tier=1
+  if [[ "$rt" == codex ]]; then
+    tmux send-keys -t "$(ts_target "$pane")" C-m
+  fi
   sleep 3
   if ts_landed "$pane" "$marker"; then
     status="OK"
+  elif [[ "$rt" == codex ]]; then
+    # Do not paste again or touch a queued message. Allow the worker time
+    # to start, then use the same round-scoped check a second time.
+    tier=2
+    sleep 3
+    if ts_landed "$pane" "$marker"; then status="OK"; fi
   else
     # tier 2: nudge with a fresh C-m
     tmux send-keys -t "$(ts_target "$pane")" C-m; tier=2
@@ -177,7 +186,7 @@ for i in "${!TO[@]}"; do
   if [[ "$status" == "OK" ]]; then
     echo "✓ $who (pane $pane, $rt) dispatched [tier $tier]"
   else
-    echo "⚠️  $who (pane $pane, $rt) SILENT_FAIL after 3 tiers — verify by hand" >&2
+    echo "⚠️  $who (pane $pane, $rt) SILENT_FAIL after $tier tiers — verify by hand" >&2
   fi
 
   records="$(jq -c \

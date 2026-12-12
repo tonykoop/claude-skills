@@ -1,5 +1,9 @@
 # Changelog - tmux-sprint
 
+## v2.13.2 — 2026-12-12
+
+- Avoid blind Codex redispatch and clarify session-only permission handling.
+
 ## v2.13.1 — 2026-12-12
 
 - Treat completed background-shell status as idle when the current prompt is free.

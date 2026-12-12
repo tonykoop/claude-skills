@@ -1,6 +1,6 @@
 ---
 name: sprint-supervisor
-version: 1.11.0
+version: 1.11.1
 last-updated: 2026-12-12
 description: Babysit a running multi-pane tmux agent sprint while the user is AFK or asleep. Combines event-driven Claude PermissionRequest, idle, and stop hooks with a mixed-provider tmux watchdog and a ~4 min reconciliation loop; auto-approves only narrow routine prompts, catches composed-but-unsubmitted handoffs, escalates destructive prompts, and produces a morning summary. Use this skill whenever the user says "watch the sprint", "supervise overnight", "I'm going to bed keep the sprint going", "babysit the panes", "keep an eye on twingrid", or invokes "/sprint-supervisor" — even without the word "supervisor". Scales by named scope — one instance handles a twingrid (18 panes), multiple instances divide-and-conquer a triplegrid or quadgrid by scoping each supervisor to a slice of grids coordinated via /tmp lockfile so peers don't double-approve.
 ---
@@ -85,8 +85,8 @@ The skill assumes a running sprint by default (warm-start). But it is often disp
 The cold-start detection itself is simple — capture `0:0` and the configured target sessions, and decide based on what you see:
 
 ```bash
-manager_alive=$(tmux capture-pane -t 0:0 -p 2>/dev/null | grep -cE 'codex|claude|>' || echo 0)
-targets_exist=$(tmux has-session -t twingrid-a 2>/dev/null && echo 1 || echo 0)
+tmux capture-pane -p -t 0:0 -S -20
+tmux has-session -t twingrid-a
 ```
 
 See `references/dispatch-patterns.md` for worked patterns including the mobile cold-start handshake, the scheduled-task pattern for nightly recurring supervision, and the routines integration once that capability is generally available. The forward-looking `nightly-sprint` routine design and the scheduled-task→routine migration path live in `references/routines-integration.md` (blocked on Anthropic routines GA — design-only, issue #161).
@@ -94,9 +94,10 @@ See `references/dispatch-patterns.md` for worked patterns including the mobile c
 ## Prerequisites (verify before starting)
 
 1. **Auto mode is on.** Without it, you'll prompt the user on every tool call and the whole point is defeated. If auto mode is off, ask the user to enable it before continuing.
-2. **Sprint manager is running** in tmux window `0:0`. Capture it once to confirm:
+2. **Sprint manager is running** in tmux window `0:0`. Capture it once to confirm
+   with a direct, individually targeted call (no pipeline):
    ```bash
-   tmux capture-pane -t 0:0 -p -S -20 | tail -20
+   tmux capture-pane -p -t 0:0 -S -20
    ```
 3. **Target sessions exist.** Run `tmux list-sessions` and verify your scope's targets are present.
 
@@ -279,29 +280,27 @@ Build a set of "panes owned by peers" from any peer lockfile whose heartbeat is 
 ### 3. Check the sprint manager
 
 ```bash
-tmux capture-pane -t 0:0 -p -S -60 | tail -60
+tmux capture-pane -p -t 0:0 -S -60
 ```
 
 If a prompt is open, apply the rubric below. The manager pane is the most load-bearing single pane — never skip it, even if a peer also claims it.
 
 ### 4. Scan your grid panes
 
-Use the bundled script:
+Resolve the specific pane IDs first, then issue **one direct tool call per pane**.
+Batch those calls in the client/tool layer so they run in parallel; do not wrap
+them in an escalated shell loop, a pipeline, or a command substitution. For
+example, the three captures below are three independently-targeted calls:
+
 ```bash
-bash <skill-dir>/scripts/grid-scan.sh <target1> <target2> ...
+tmux capture-pane -p -t twingrid-a:0.0 -S -40
+tmux capture-pane -p -t twingrid-a:0.1 -S -40
+tmux capture-pane -p -t twingrid-b:0.0 -S -40
 ```
 
-Or inline (functionally equivalent):
-```bash
-for sess in <target1> <target2>; do
-  for id in $(tmux list-panes -t "$sess" -F '#{pane_id}'); do
-    out=$(tmux capture-pane -p -t "$id" 2>/dev/null | tail -12)
-    if echo "$out" | grep -qE 'Press enter to confirm|Yes, proceed|Approaching rate limits|Would you like to'; then
-      echo "=== $id ==="; echo "$out" | tail -10; echo ""
-    fi
-  done
-done
-```
+Read each capture directly and apply the prompt rubric only to a pane that is
+not claimed by a peer. `scripts/grid-scan.sh` remains a local diagnostic helper,
+not the approval path for unattended escalated shell execution.
 
 For each stuck pane that **isn't** claimed by a peer (from step 2), apply the rubric below. **Space approvals ~2s apart** to avoid agent-pane API overload.
 
@@ -349,8 +348,9 @@ Always re-schedule unless the user has returned or an escalation triggered. If e
 |---|---|
 | `Would you like to make the following edits?` with `1. Yes / 2. don't ask again for these files (a) / 3. No` | `a Enter` |
 | `Would you like to make the following edits?` with `1. Yes / 2. No` (no `a` option) | `y Enter` |
-| `Would you like to run the following command?` for benign read-only (`npm audit`, `cargo test`, `cargo check`, `gh pr view`, `gh pr list`, `gh issue view`, `git status`, `git diff`, `git log`, `ls`, `find` with `-maxdepth`) | `p Enter` (always-allow) |
-| `Would you like to run the following command?` for `gh pr create/comment/ready/merge`, `gh issue close/comment`, `git push` to a feature/codex branch, `git rebase`, `git push --force-with-lease` to a feature branch | `y Enter` |
+| Routine read-only inspection | Consider only direct `git status`, `git diff`, `git log`, `git show`, `git rev-parse`, `git merge-base`, `git ls-remote`, `gh pr view/list/diff/checks` and `gh issue view/list` in the assigned worktree and repository. Check every argument for side effects. Refuse ambiguous flags, custom commands, external helpers, redirects, shell chains, substitutions and persistent allow rules. |
+| Claude asks for one of those read-only inspections | Approve once, or for this conversation only if the exact operation and target remain constrained. |
+| Writes, including PR or issue changes, pushes and history edits | Never infer write authority from the executable or a read-only grant. Leave the request pending unless the active handoff explicitly authorizes that exact operation and no refusal rule applies. Never persist a shell allowance. |
 | `Would you like to run the following command?` for `ssh` read-only ops on a config-listed host (e.g. `<host>`: dashboard scripts, `docker ps`, `find`, `ls`, `git status`) — only if the host appears in the config's allowlist | `y Enter` |
 | `Approaching rate limits — Switch to gpt-5.4-mini?` | `2 Enter` (Keep current model). The reason is **not** that downshifting is always wrong — it's that the sprint-manager may have a better plan (e.g. migrate the pane to a different provider entirely: codex → claude → gemini). Preserving model choice keeps that path open. The manager owns the pivot; the supervisor just doesn't shortcut it. |
 | Provider availability test prompt (sprint-manager dispatching a brief "are you up?" probe to a freshly-launched `claude` or `gemini` in a previously-exhausted pane) | Same rules as the corresponding edit/command rubric row apply — judge by shape, not by which CLI is asking. |
@@ -359,12 +359,24 @@ Always re-schedule unless the user has returned or an escalation triggered. If e
 
 The reason this rubric is structured by prompt-pattern rather than by command-substring is that the agent CLI prompt UI is the stable surface — its options change rarely. Command shapes are not. Match the prompt, then sanity-check the command, then act.
 
+### Hook failures are evidence, not an approval signal
+
+If a pane repeatedly shows `PostToolUse hook exited code 5`, stop approving new
+hook installation or policy changes. First capture the exact pane, identify the
+hook command and its configured scope, and diagnose the failing dependency or
+exit condition. Hooks must fail safe: they may never auto-approve secrets,
+destructive commands, protected-branch pushes, Actions, or live deployment.
+Only a narrowly scoped, tested hook repair may follow the diagnosis; do not use
+a global setting or a broad permission rule to silence the failure.
+
 ## Refusal list — do NOT auto-approve, escalate to user
 
 > The patterns below are the **generic defaults**. Projects add their own protected paths/hosts/branches via `refusal_list` in the config — see `references/supervisor-config.example.yaml`. Path/host placeholders (`<worktrees_dir>`, `<host>`, protected branches) are resolved from the config.
 
 If a prompt requests any of these, **do not approve and do not dismiss**. Capture context, fire a `PushNotification` to wake the user, append to `notable_events`, surface it in your next response, and pause the loop:
 
+- Signing, key management, `gpg`, `gpgconf`, `git commit -S` or `git tag -s` operations. Require the owner’s fresh, explicit typed YES for the exact signing action. Never answer a signing prompt on the owner’s behalf.
+- Destructive Git operations, deletion requests, `gh release create`, `gh workflow run`, `gh repo delete`, `gh api` writes including `gh api -X DELETE`, credentials, or account changes. Do not infer consent from an executable name or a previous approval.
 - `rm -rf` targeting paths outside the configured `worktrees_dir` (default placeholder `~/work/<project>/worktrees/`) or `/tmp/`
 - `DROP TABLE`, `DROP DATABASE`, `redis-cli FLUSHALL`, or any other live-data wipe
 - `git push --force` (without `--with-lease`) to a protected branch (default: `main` / `master`)

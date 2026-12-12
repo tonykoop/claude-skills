@@ -6,17 +6,23 @@ project-specific.
 
 ## Safe to auto-approve (prompt shapes)
 
-- Read-only inspection commands (status, diff, log, list).
+- Only the explicit read-only subcommands in SKILL.md, for example
+  `git status` or `gh pr view`, with inspected arguments and exact scope.
 - Routine file edits within the worktree the worker already owns.
-- Re-running a previously-approved command verbatim.
+- Recheck scope, arguments and current authorization on every invocation.
 - Test / lint / build invocations that do not push or deploy.
 
 ## Always escalate (never auto-approve)
 
+- Signing, GPG operations, key management and API writes. Leave owner-only
+  decisions to the owner. A prior read-only grant is insufficient.
 - Destructive git ops: `push --force`, `reset --hard`, branch/tag deletion.
 - Filesystem destruction: `rm -rf`, mass delete, overwrite outside the
   worktree.
 - Anything touching production, secrets, credentials, or deploy.
+- Any “always allow” / settings-global rule for a shell command, and shell
+  wrappers or chains (`for`, assignments, substitutions, pipelines, `eval`,
+  broad `bash`/`sh`) offered as routine approval work.
 - Network calls to unknown hosts.
 - Rate-limit / quota / billing prompts.
 - Anything the prompt cannot be unambiguously classified against this rubric.

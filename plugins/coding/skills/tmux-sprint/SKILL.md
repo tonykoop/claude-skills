@@ -1,6 +1,6 @@
 ---
 name: tmux-sprint
-version: 2.13.1
+version: 2.13.2
 last-updated: 2026-12-12
 description: >-
   Transactional sprint-round dispatch, liveness probing, and codex-session
@@ -246,25 +246,17 @@ at it.
    `Round 53: read <path> and execute. This file is a contract — do not
    edit it.`
 5. **Send text, then `C-m`** — separate send-keys calls. Never pass the
-   literal string `"Enter"`.
+   literal string `"Enter"`. For a Codex assignment send a second separate `C-m` immediately after the first.
 6. **Rate-limit by pane type.** Claude panes fire 2s apart and can
    interleave in parallel (different processes); codex panes are strictly
    sequential with 10s spacing (shared backend — 5s occasionally hit
    `overloaded_error`; 10s observed stable 2026-04-17).
-7. **Verify submission — three-tier retry.** 3s after send, recapture the
-   pane. Echoed prompt text alone is `COMPOSED`, not success. Mark success only
-   when activity or completed-response evidence appears *after the last round
-   marker*. A queued-message footer is also not success. If the prompt remains
-   composed or queued: (a) retry with fresh `C-m`; (b) still not landed → full
-   re-send (cancel copy-mode, re-send text,
-   `C-m`, wait 2×verify) — this catches the post-`/clear` race observed
-   2026-04-17 where Elsa's pane silently absorbed the initial send. Only
-   after all three tiers fail is the dispatch marked `SILENT_FAIL` and
-   logged with a ⚠️ marker so the manager sees it immediately.
-   For codex panes the `-l` paste can still be parsing when `C-m` fires; the
-   three-tier verify recovers this, but avoid `sleep 2` spacing between paste
-   and submit — 4s+ is more reliable, and a single extra `C-m` submits a pane
-   left with prompt-in-input.
+7. **Verify submission.** Check for activity or a completed response after
+   the last round marker. For Codex, wait three seconds and, if needed,
+   wait three more and check again. Never paste the assignment twice.
+   A queued footer, composed text or prior-turn activity cannot establish
+   delivery. Mark uncertain submissions SILENT_FAIL for manual inspection.
+   Other runtimes retain a bounded Enter retry followed by one resend.
 8. **Persist round state.** Append the complete record to
    `~/.claude/projects/<project-slug>/tmux-v2/rounds/round-<N>.json`.
    The record survives manager-pane `/compact` and is readable by a second

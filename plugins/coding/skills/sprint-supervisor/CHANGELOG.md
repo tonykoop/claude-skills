@@ -1,5 +1,9 @@
 # Changelog — sprint-supervisor
 
+## v1.11.1 — 2026-12-12
+
+- Avoid blind Codex redispatch and clarify session-only permission handling.
+
 ## v1.11.0 — 2026-12-12
 
 - Scope the Stop gate to the supervisor, enumerate targets and bound repeated prompts.
