@@ -93,6 +93,7 @@ grep -q 'Resume /sprint-supervisor for scope bg' "$tmp2/send.log" \
 
 # Control: an actively working supervisor must still NOT be nudged.
 tmp3="$(mktemp -d)"
+trap 'rm -rf "$tmp" "$tmp2" "$tmp3"' EXIT
 mkdir -p "$tmp3/bin" "$tmp3/events"
 sed 's|· done 3:04 PM · 1 shell still running|Running 1 shell command…|; s|'"$tmp2"'/send.log|'"$tmp3"'/send.log|' \
   "$tmp2/bin/tmux" > "$tmp3/bin/tmux"
@@ -107,6 +108,5 @@ PATH="$tmp3/bin:$PATH" \
 if [ -f "$tmp3/send.log" ] && grep -q 'Resume /sprint-supervisor' "$tmp3/send.log"; then
   fail "an actively working supervisor was interrupted — busy detection is now too weak"
 fi
-rm -rf "$tmp3"
 
 echo "supervisor-event tests passed"

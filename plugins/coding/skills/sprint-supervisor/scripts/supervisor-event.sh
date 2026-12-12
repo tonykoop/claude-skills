@@ -112,7 +112,7 @@ nudge_supervisor() {
   origin="$(pane_address "${TMUX_PANE:-}")"
   [ "$origin" != "$supervisor" ] || return 0
 
-  cap="$(tmux capture-pane -p -t "$supervisor" -S -30 2>/dev/null || true)"
+  cap="$(tmux capture-pane -p -t "$supervisor" -S -30 2>/dev/null | awk 'NF' | tail -8 || true)"
   is_idle_agent_capture "$cap" || return 0
 
   key="$(printf '%s-%s' "$TYPE" "$PANE" | tr -c 'A-Za-z0-9._-' '_')"

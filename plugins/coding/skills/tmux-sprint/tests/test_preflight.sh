@@ -120,4 +120,6 @@ table="$(bash "$ROOT/scripts/preflight.sh")"
 [[ "$table" == *"[DEAD]"*       ]] || fail "table missing DEAD verdict"
 [[ "$table" == *"[BUSY]"*       ]] || fail "table missing BUSY verdict"
 
+[[ "$(ts_submission_state $'Round 4:\ndone · 2 shells still running' 'Round 4:')" == COMPOSED ]] || fail 'background is not submission evidence'
+[[ "$(ts_submission_state $'Round 4:\nRunning 1 shell command…' 'Round 4:')" == ACTIVE ]] || fail 'foreground activity'
 echo "preflight tests passed"
