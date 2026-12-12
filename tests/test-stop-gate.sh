@@ -11,6 +11,15 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 mkdir -p "$tmp/bin"
 cat > "$tmp/bin/tmux" <<'SH'
 #!/usr/bin/env bash
+if [ "${1:-}" = display-message ]; then
+  echo "${FAKE_ADDRESS:-sup:0.0}"
+  exit
+fi
+if [ "${1:-}" = list-panes ]; then
+  echo group:0.1
+  echo group:1.3
+  exit
+fi
 if [ "${1:-}" = "capture-pane" ]; then
   target=""
   while [ "$#" -gt 0 ]; do
@@ -25,6 +34,7 @@ exit 1
 SH
 chmod +x "$tmp/bin/tmux"
 export PATH="$tmp/bin:$PATH"
+export TMUX_PANE=%1 SPRINT_SUPERVISOR_PANE=sup:0.0
 export FAKE_TMUX_LOG="$tmp/tmux.log"
 
 cat > "$tmp/open.txt" <<'CAP'
@@ -176,4 +186,27 @@ printf '%s' "$out" | jq -e '.decision == "block"' >/dev/null \
 grep -qx 'lock:0.7' "$FAKE_TMUX_LOG" \
   || fail "lockfile target was not captured"
 
+echo "==> ignore other sessions and stale Claude dialogs"
+probe() {
+  FAKE_TMUX_CAPTURE="$1" SPRINT_SUPERVISED_PANES="1:0.0" \
+    SPRINT_SUPERVISOR_STATE_ROOT="$tmp/role" "$gate"
+}
+[ -z "$(FAKE_ADDRESS=other:0.0 probe "$tmp/open.txt")" ] || fail "wrong supervisor"
+[ -z "$(TMUX_PANE='' probe "$tmp/open.txt")" ] || fail "outside tmux"
+printf 'Do you want to proceed?\n❯ 1. Yes\nEsc to cancel\n' > "$tmp/dialog"
+[ -n "$(probe "$tmp/dialog")" ] || fail "live Claude prompt"
+for line in '❯ Ask about this project' '│ > │' 'esc to interrupt'; do
+  { cat "$tmp/dialog"; echo "$line"; seq 7; } > "$tmp/done"
+  [ -z "$(probe "$tmp/done")" ] || fail "answered Claude prompt"
+done
+echo '{"targets":["group"],"manager_pane":"mgr:0.0"}' > "$tmp/lock-state/scope.lock"
+: > "$FAKE_TMUX_LOG"
+FAKE_TMUX_CAPTURE="$tmp/open.txt" SPRINT_SUPERVISOR_SCOPE=scope \
+ SPRINT_SUPERVISOR_STATE_ROOT="$tmp/lock-state" "$gate" >/dev/null
+for pane in group:0.1 group:1.3 mgr:0.0; do
+  grep -qx "$pane" "$FAKE_TMUX_LOG" || fail "missed $pane"
+done
+[ -n "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/dialog")" ] || fail "failed to block"
+[ -z "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/dialog")" ] || fail "release"
+[ -z "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/dialog")" ] || fail "same prompt rearmed"
 echo "stop-gate tests passed"

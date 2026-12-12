@@ -1,5 +1,17 @@
 # Changelog — sprint-supervisor
 
+## v1.11.0 — 2026-12-12
+
+- Scope the Stop gate to the supervisor, enumerate targets and bound repeated prompts.
+
+## v1.10.1 — 2026-12-12
+
+- Treat completed background-shell status as idle when the current prompt is free.
+
+## v1.10.0 — 2026-12-12
+
+- Monitor durable batch events and escalate exceptions without granting permissions.
+
 ## v1.9.0 — 2026-07-30 (event-driven supervision and verified dispatch)
 
 Implements the event-driven supervisor path tracked by #555:

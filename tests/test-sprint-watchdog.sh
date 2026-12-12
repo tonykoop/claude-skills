@@ -36,6 +36,8 @@ Press enter to confirm')" = no ] || fail "piped command should not auto-approve"
 [ "$(yesno is_refusal_prompt '$ git reset --hard HEAD')" = yes ] \
   || fail "refusal prompt not detected"
 
+[ "$(yesno is_busy 'done · 1 shell still running')" = no ] || fail "background worker"
+[ "$(yesno is_busy 'Running 1 shell command…')" = yes ] || fail "foreground worker"
 export SCOPE=test
 [ "$(idle_strikes 0:0.1 0)" = 1 ] || fail "first idle strike"
 [ "$(idle_strikes 0:0.1 0)" = 2 ] || fail "second idle strike"
