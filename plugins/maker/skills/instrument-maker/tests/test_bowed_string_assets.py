@@ -24,7 +24,7 @@ class BowedStringManifest(unittest.TestCase):
             self.manifest = yaml.safe_load(handle)
 
     def test_manifest_version_matches_bowed_string_release(self):
-        self.assertEqual(self.manifest["version"], "4.5.0")
+        self.assertEqual(self.manifest["version"], "4.5.1")
 
     def test_manifest_exposes_bowed_string_reference(self):
         paths = {entry["path"] for entry in self.manifest["references"]}

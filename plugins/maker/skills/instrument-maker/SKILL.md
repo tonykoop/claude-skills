@@ -1,5 +1,7 @@
 ---
 name: instrument-maker
+legacy-alias: instrument-maker-v4
+partial-skill: true
 version: 4.5.1
 last-updated: 2026-12-12
 description: >-
