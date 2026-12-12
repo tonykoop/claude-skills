@@ -1,5 +1,9 @@
 # maker plugin — Changelog
 
+## 2.4.0 — 2026-12-12
+
+- Route live CAD requests through connector preflight or an explicit VBA fallback while preserving fabrication review.
+
 ## 2.3.0 — 2026-12-12
 
 - Keep evaluation snapshots out of discovery, restore UI metadata and align skill versions.

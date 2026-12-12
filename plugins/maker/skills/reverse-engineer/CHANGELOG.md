@@ -1,5 +1,9 @@
 # Changelog — reverse-engineer
 
+## v1.8.0 — 2026-12-12
+
+- Route live CAD requests through connector preflight or an explicit VBA fallback while preserving fabrication review.
+
 ## 1.7.0 — 2026-07-02 (parametric recreation branch)
 
 Adds the Parametric Recreation Branch: the observation ledger can now end in

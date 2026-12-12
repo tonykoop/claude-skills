@@ -1,5 +1,9 @@
 # Changelog — maker-engineering
 
+## v1.4.0 — 2026-12-12
+
+- Route live CAD requests through connector preflight or an explicit VBA fallback while preserving fabrication review.
+
 ## 1.3.0 — 2026-07-02 (CAD-generation modality routing)
 
 Adds CAD-Generation Modality Routing as a first-class mode: blind text
