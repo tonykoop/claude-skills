@@ -1,11 +1,11 @@
 # Changelog
 
+All notable changes to the `sheet-metal` skill are documented here. The format
+follows Keep a Changelog and the version numbers follow Semantic Versioning.
+
 ## v1.2.0 — 2026-12-12
 
 - Route live CAD requests through connector preflight or an explicit VBA fallback while preserving fabrication review.
-
-All notable changes to the `sheet-metal` skill are documented here. The format
-follows Keep a Changelog and the version numbers follow Semantic Versioning.
 
 ## 1.1.0 — 2026-07-02 (generative front-end)
 
