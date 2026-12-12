@@ -25,7 +25,7 @@ STATE_DIR="${SPRINT_SUPERVISOR_STATE_ROOT:-/tmp/sprint-supervisor}"
 STATE="$STATE_DIR/$SCOPE.stop-gate.count"
 MAX="${SPRINT_STOP_GATE_MAX:-5}"
 PROMPT_FOOTER_RE='Press enter to confirm or esc to cancel|^[[:space:]│]*Esc to cancel'
-PROMPT_QUESTION_RE='Would you like to (make|run) the following|Do you want to proceed[?]|Requesting permission for:'
+PROMPT_QUESTION_RE='Would you like to (make|run) the following|Do you want to proceed[?]|Do you want to make this edit to |Requesting permission for:'
 
 # The bound is a safety valve, so a typo must not silently turn it off. Keep the
 # accepted range deliberately small: more than 100 forced turns is not useful.
@@ -65,7 +65,8 @@ panes_from_lock() {
 
 latest_prompt() {
   awk -v footer="$PROMPT_FOOTER_RE" -v question="$PROMPT_QUESTION_RE" '
-    $0 ~ question { start = NR; line = NR; kind = "question" }
+    /^[[:space:]│]*Bash command/ { command_start = NR }
+    $0 ~ question { start = (command_start && /Do you want to proceed/ ? command_start : NR); command_start = 0; line = NR; kind = "question" }
     $0 ~ footer { line = NR; kind = "footer" }
     END { if (line) print line, kind, (start ? start : line) }
   '
@@ -76,6 +77,7 @@ PANES="${SPRINT_SUPERVISED_PANES:-}"
 [ -n "${PANES// /}" ] || exit 0
 
 pending=""
+identities=""
 for p in $PANES; do
   [ "$p" != "$here" ] && [ "$p" != "$TMUX_PANE" ] || continue
   cap="$(tmux capture-pane -p -t "$p" -S -40 2>/dev/null)" || continue
@@ -110,10 +112,11 @@ for p in $PANES; do
             | tr '\n' ' ' | cut -c1-300)"
   if [ -z "${detail// /}" ]; then
     detail="$(printf '%s' "$prompt_block" \
-              | grep -E 'Would you like to|Requesting permission for:|Edited |Edit file' \
+              | grep -E 'Would you like to|Do you want to make this edit|Requesting permission for:|Edited |Edit file' \
               | tail -2 | tr '\n' ' ' | tr -s '[:space:]' ' ' | cut -c1-300)"
   fi
   [ -n "${detail// /}" ] || detail="(prompt open; capture the pane to see it)"
+  identities="${identities}[$p] $(printf '%s' "$prompt_block" | cksum)"
   pending="${pending}[$p] ${detail}
 "
 done
@@ -123,7 +126,7 @@ if [ -z "$pending" ]; then
   exit 0
 fi
 
-fingerprint="$(printf '%s' "$pending" | cksum)"
+fingerprint="$(printf '%s' "$identities" | cksum)"
 if [ "$(cat "$STATE.fingerprint" 2>/dev/null || true)" != "$fingerprint" ]; then
   rm -f "$STATE"
   printf '%s' "$fingerprint" > "$STATE.fingerprint" || exit 0

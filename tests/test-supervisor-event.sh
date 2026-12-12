@@ -109,4 +109,11 @@ if [ -f "$tmp3/send.log" ] && grep -q 'Resume /sprint-supervisor' "$tmp3/send.lo
   fail "an actively working supervisor was interrupted — busy detection is now too weak"
 fi
 
+# A live spinner may be above a tall task list and idle-looking footer.
+sed -i 's/Running 1 shell command…/Working… esc to interrupt\\n  ☐ one\\n  ☐ two\\n  ☐ three\\n  ☐ four\\n  ☐ five\\n  ☐ six/' "$tmp3/bin/tmux"
+PATH="$tmp3/bin:$PATH" SPRINT_SUPERVISOR_EVENT_ROOT="$tmp3/events" \
+ SPRINT_SUPERVISOR_SCOPE=tall SPRINT_SUPERVISOR_PANE=1:0.0 TMUX_PANE=%worker \
+ "$bridge" emit --scope tall --type IDLE --pane 0:0.3 --message "tall spinner"
+[ ! -f "$tmp3/send.log" ] || fail "typed into busy supervisor with long task list"
+
 echo "supervisor-event tests passed"
