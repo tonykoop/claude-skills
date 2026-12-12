@@ -410,6 +410,7 @@ def tick(base, cfg, state, now):
                 except (OSError, KeyError, ValueError, IndexError):
                     finish(k, "failed")
         elif active.returncode:
+            save()  # retain receipts already reconciled during this tick
             raise ValueError(
                 "tmux server unreachable; running reservations remain held"
             )
