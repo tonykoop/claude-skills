@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.4.0 — 2026-12-12
+
+- Plan role-separated batch waves with explicit review and bounded remediation.
+
 ## 1.3.0 - 2026-06-19
 
 - Add first machine-runnable eval suite (`evals/evals.json`): 4 evals covering

@@ -9,3 +9,7 @@
 scripts/wolfram-cloud-sync/**                              text=auto eol=lf
 plugins/maker/skills/idea-incubator/references/templates/** text=auto eol=lf
 plugins/coding/skills/skills-meta/scripts/skills-meta.py   text=auto eol=crlf whitespace=cr-at-eol
+
+# Keep batch label planning executable under WSL and Linux.
+plugins/coding/skills/tmux-sprint/scripts/plan-label-batches.sh text eol=lf
+plugins/coding/skills/tmux-sprint/tests/test_plan_label_batches.sh text eol=lf
