@@ -1,5 +1,9 @@
 # Changelog - tmux-sprint
 
+## v2.12.0 — 2026-12-12
+
+- Report durable progress events to a manager with optional local notifications.
+
 ## v2.11.0 — 2026-12-12
 
 - Add an opt-in dependency-aware batch runner with pinned worktrees, provider caps, artifact checks, review gates, private attempt logs and restart reconciliation.

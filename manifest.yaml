@@ -164,7 +164,7 @@ skills:
       backups under ~/.skill-cleanup-backups/.
 
   tmux-sprint:
-    canonical_version: 2.11.0
+    canonical_version: 2.12.0
     runtime: claude
     repo_path: plugins/coding/skills/tmux-sprint
     last_updated: 2026-12-12
@@ -193,10 +193,10 @@ skills:
       from stale 1.0.0 to match SKILL.md lineage (0.1.0 initial, 0.2.0 evals).
 
   sprint-update:
-    canonical_version: 1.2.0
+    canonical_version: 1.3.0
     runtime: claude
     repo_path: plugins/coding/skills/sprint-update
-    last_updated: 2026-06-19
+    last_updated: 2026-12-12
     status: active
     notes: >-
       Adds personal GitHub sprint Queue columns for label, model, and batch
@@ -458,10 +458,10 @@ skills:
     notes: "v0.1.0 initial scaffold: 6-step Hollywood pre-production review workflow (table-read, structural-polish, logistical breakdown, channel-profile alignment, greenlight verdict). Refs tonykoop/claude-skills#426."
 
   sprint-supervisor:
-    canonical_version: 1.8.0
+    canonical_version: 1.10.0
     runtime: claude
     repo_path: plugins/coding/skills/sprint-supervisor
-    last_updated: 2026-06-19
+    last_updated: 2026-12-12
     status: active
     deps:
       - sprint-manager  # cold-start handoff: supervisor bootstraps manager when no manager is running; do not reimplement manager topology here
@@ -490,10 +490,10 @@ skills:
       v0.2.0 adds first machine-runnable eval suite (5 evals).
 
   run-swarm:
-    canonical_version: 1.3.0
+    canonical_version: 1.4.0
     runtime: shared
-    repo_path: skills/run-swarm
-    last_updated: 2026-06-19
+    repo_path: plugins/coding/skills/run-swarm
+    last_updated: 2026-12-12
     status: active
     notes: Adds duplicate-aware issue filing, related-issue handling, gated label creation, manager summary queues, Tony-decision queues, skill-owner routing, and machine-readable JSON/CSV queue artifacts while preserving personal GitHub and WRFCoin swarm behavior. v1.3.0 adds first machine-runnable eval suite (4 evals).
 

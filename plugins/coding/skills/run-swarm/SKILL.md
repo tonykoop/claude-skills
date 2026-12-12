@@ -1,7 +1,7 @@
 ---
 name: run-swarm
-version: 1.3.0
-last-updated: 2026-06-19
+version: 1.4.0
+last-updated: 2026-12-12
 description: >-
   Launch a read-only multi-agent audit swarm for either WRFCoin repos or
   Tony's personal GitHub projects. Use when the user says "/run-swarm",
@@ -17,6 +17,10 @@ description: >-
 Run a specialist audit swarm. The default mode is read-only: agents inspect,
 summarize, de-duplicate, and file or draft GitHub issues. They do not modify
 files, open PRs, or merge.
+
+## Dependency-ordered audit batches
+
+For an authorized non-interactive CLI swarm outside excluded workspaces, use the sibling [tmux-sprint batch guide](../tmux-sprint/references/batch.md) and [reporting contract](../tmux-sprint/references/progress.md). Choose a global worker cap and a separate concurrency and launch budget per provider. Keep the default read-only. Give each investigator a dedicated directory, separate reviewer, scoped brief and required evidence. Use needs for approved prerequisites and after for a final ledger that must also record failed or skipped work. Use on_changes only for preauthorized edits, followed by independent re-review. Never dispatch implementation or external actions on the strength of an audit request alone. A final audit may still withhold release. Keep the manager available for updates unless the user chooses background operation. Never use the tmux workflow for WRFCoin.
 
 ## Mode Selection
 

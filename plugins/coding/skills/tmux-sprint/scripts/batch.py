@@ -13,29 +13,10 @@ import sys
 import time
 from pathlib import Path
 
+from batch_state import LIVE, GOOD, VERDICTS, require, atomic, read, name
+from progress import checkpoints, render
+
 HERE = Path(__file__).resolve()
-ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,62}")
-GOOD = {"delivered", "approved"}
-LIVE = {"queued", "running"}
-VERDICTS = {"APPROVE": "approved", "CHANGES": "changes", "BLOCKED": "blocked"}
-
-
-def require(value, why):
-    if not value:
-        raise ValueError(why)
-
-
-def atomic(path, data):
-    tmp = path.with_name("." + secrets.token_hex(12))
-    with tmp.open("x") as out:
-        json.dump(data, out, indent=2)
-        out.flush()
-        os.fsync(out.fileno())
-    os.replace(tmp, path)
-
-
-def read(path):
-    return json.loads(path.read_text())
 
 
 def digest(path):
@@ -44,10 +25,6 @@ def digest(path):
 
 def positive(x):
     return type(x) is int and x > 0
-
-
-def name(x):
-    return isinstance(x, str) and ID.fullmatch(x)
 
 
 def inside(root, raw):
@@ -67,11 +44,11 @@ def inside(root, raw):
 def validate(plan, *, resume=False):
     cfg = read(plan)
     require(
-        set(cfg) <= {"workers", "providers", "jobs", "stagger", "stall"},
+        set(cfg) <= {"workers", "providers", "jobs", "stagger", "stall", "interval"},
         "unknown plan key",
     )
     require(positive(cfg["workers"]), "invalid worker cap")
-    for key in ("stall",):
+    for key in ("interval", "stall"):
         require(positive(cfg.get(key, 1)), key)
     require(
         type(cfg.get("stagger", 10)) is int and cfg.get("stagger", 10) >= 0,
@@ -394,7 +371,8 @@ def tick(base, cfg, state, now):
                 finish(k, "blocked")
             elif rec["code"] == 75 and lane["attempt"] <= j.get("retry75", 0):
                 lane["retry_at"] = now + 30 * lane["attempt"]
-                finish(k, "queued")
+                event("retry", k)
+                lane["status"] = "queued"
             elif rec["code"]:
                 finish(k, "failed")
             else:
@@ -507,7 +485,10 @@ def tick(base, cfg, state, now):
             finish(k, "failed")
     state["updated"] = now
     state["finished"] = not any(entry["status"] in LIVE for entry in jobs.values())
+
+    checkpoints(state, now, cfg.get("interval", 600), event)
     save()
+    render(base, state)
     return state["finished"]
 
 

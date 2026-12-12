@@ -1,6 +1,6 @@
 ---
 name: tmux-sprint
-version: 2.11.0
+version: 2.12.0
 last-updated: 2026-12-12
 description: >-
   Transactional sprint-round dispatch, liveness probing, and codex-session
@@ -40,6 +40,10 @@ dispatch silently failed.
 ## Non-interactive worker pool
 
 For finite, dependency-ordered CLI assignments, follow [batch mode](references/batch.md) before dispatch. Use scripts/batch.py for workspace validation, provider limits, independent review and recovery. Keep the manager available for progress updates. The grid instructions below apply to interactive personas only.
+
+### Reporting is part of dispatch
+
+For batch runs, arrange [progress delivery](references/progress.md) before leaving the manager. Announce the actual worker count, mode and next checkpoint. Keep the conversation active while supervising to relay important events and 10–15 minute progress updates. Only leave a detached pool when the user requests background work or a monitored handoff is agreed. State who will collect progress and whether any notification channel has actually been tested. A dashboard is passive.
 
 ## Clean two-session topology (REQUIRED — set up before launching personas)
 
