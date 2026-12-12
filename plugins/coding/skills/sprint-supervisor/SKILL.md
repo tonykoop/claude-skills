@@ -1,7 +1,7 @@
 ---
 name: sprint-supervisor
-version: 1.9.0
-last-updated: 2026-07-30
+version: 1.10.0
+last-updated: 2026-12-12
 description: Babysit a running multi-pane tmux agent sprint while the user is AFK or asleep. Combines event-driven Claude PermissionRequest, idle, and stop hooks with a mixed-provider tmux watchdog and a ~4 min reconciliation loop; auto-approves only narrow routine prompts, catches composed-but-unsubmitted handoffs, escalates destructive prompts, and produces a morning summary. Use this skill whenever the user says "watch the sprint", "supervise overnight", "I'm going to bed keep the sprint going", "babysit the panes", "keep an eye on twingrid", or invokes "/sprint-supervisor" — even without the word "supervisor". Scales by named scope — one instance handles a twingrid (18 panes), multiple instances divide-and-conquer a triplegrid or quadgrid by scoping each supervisor to a slice of grids coordinated via /tmp lockfile so peers don't double-approve.
 ---
 
@@ -21,6 +21,10 @@ This skill is intentionally split from the mechanical watchdog hook. The hook ab
 `tmux-boss` was consolidated here. Its portable approval rubric and operation
 model now live in `references/`; use them when adapting this supervisor to a
 different project profile.
+
+## Non-interactive batches
+
+When the user asks about batch.py, a dependency pool, or workers that exited with status zero, use the [batch reporting contract](../tmux-sprint/references/progress.md). Do not send keys, modal approvals, /goal, or persona nudges to these windows. Collect durable events with progress.py next, relay checkpoints to the user, and reconcile the final STATUS.md against review decisions before ending supervision. Escalate quota, missing input, permission, stale manager, or review blockers promptly. A planned repair can run only through an explicitly authorized on_changes dependency. Check the subsequent independent verdict. Respect provider caps and never switch providers to avoid a limit. A separate background process cannot post in this chat by itself.
 
 ## Configuration
 

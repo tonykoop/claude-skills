@@ -96,6 +96,29 @@ class Plan(Fixture):
         with self.assertRaises(ValueError):
             batch.artifacts(self.root, ["empty"])
 
+    def test_quota_blocks_new_starts(self):
+        self.add("a")
+        self.add("b")
+        state = dict(
+            jobs={
+                "a": dict(
+                    status="running", token="abc", provider="test", attempt=1, start=1
+                ),
+                "b": dict(status="queued", provider="test", attempt=0),
+            },
+            session="test",
+            events=[],
+        )
+        (self.root / "abc").mkdir()
+        (self.root / "abc" / "alert").write_text("quota")
+        batch.atomic(self.root / "abc" / "receipt", dict(token="abc", code=75))
+        with patch.object(
+            batch, "tm", return_value=subprocess.CompletedProcess([], 0, stdout="")
+        ):
+            self.assertTrue(batch.tick(self.root, self.cfg, state, 100))
+            self.assertEqual(state["jobs"]["b"]["status"], "budget")
+            self.assertEqual(state["events"][0]["event"], "quota")
+
     def test_retry_and_budget(self):
         self.add("a", retry75=1)
         self.cfg["providers"]["test"]["starts"] = 1

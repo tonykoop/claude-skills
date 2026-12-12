@@ -367,6 +367,7 @@ def tick(base, cfg, state, now):
                 finish(k, "blocked")
             elif rec["code"] == 75 and lane["attempt"] <= j.get("retry75", 0):
                 lane["retry_at"] = now + 30 * lane["attempt"]
+                event("retry", k)
                 finish(k, "queued")
             elif rec["code"]:
                 finish(k, "failed")
@@ -466,7 +467,11 @@ def tick(base, cfg, state, now):
             finish(k, "failed")
     state["updated"] = now
     state["finished"] = not any(entry["status"] in LIVE for entry in jobs.values())
+    from progress import checkpoints, render
+
+    checkpoints(state, now, cfg.get("interval", 600), event)
     save()
+    render(base, state)
     return state["finished"]
 
 
