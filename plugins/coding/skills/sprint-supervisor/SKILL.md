@@ -375,8 +375,8 @@ a global setting or a broad permission rule to silence the failure.
 
 If a prompt requests any of these, **do not approve and do not dismiss**. Capture context, fire a `PushNotification` to wake the user, append to `notable_events`, surface it in your next response, and pause the loop:
 
-- Signing, key management, `gpg` or `gpgconf` operations. Require the owner’s fresh, explicit typed YES for the exact signing action. Never answer a signing prompt on the owner’s behalf.
-- Destructive Git operations, deletion requests, `gh api` writes, credentials, or account changes. Do not infer consent from an executable name or a previous approval.
+- Signing, key management, `gpg`, `gpgconf`, `git commit -S` or `git tag -s` operations. Require the owner’s fresh, explicit typed YES for the exact signing action. Never answer a signing prompt on the owner’s behalf.
+- Destructive Git operations, deletion requests, `gh release create`, `gh workflow run`, `gh repo delete`, `gh api` writes including `gh api -X DELETE`, credentials, or account changes. Do not infer consent from an executable name or a previous approval.
 - `rm -rf` targeting paths outside the configured `worktrees_dir` (default placeholder `~/work/<project>/worktrees/`) or `/tmp/`
 - `DROP TABLE`, `DROP DATABASE`, `redis-cli FLUSHALL`, or any other live-data wipe
 - `git push --force` (without `--with-lease`) to a protected branch (default: `main` / `master`)
