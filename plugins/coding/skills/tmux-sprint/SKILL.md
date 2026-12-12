@@ -1,7 +1,7 @@
 ---
 name: tmux-sprint
-version: 2.10.0
-last-updated: 2026-07-30
+version: 2.11.0
+last-updated: 2026-12-12
 description: >-
   Transactional sprint-round dispatch, liveness probing, and codex-session
   revival for persona agents running in a tmux grid. Use whenever the user
@@ -36,6 +36,10 @@ dispatch silently failed.
 > launch-side skill. The published name in this public repo collapses both
 > back into a single skill called `tmux-sprint`, since outside the wrfcoin
 > workspace the launch/drive split is an implementation detail.
+
+## Non-interactive worker pool
+
+For finite, dependency-ordered CLI assignments, follow [batch mode](references/batch.md) before dispatch. Use scripts/batch.py for workspace validation, provider limits, independent review and recovery. Keep the manager available for progress updates. The grid instructions below apply to interactive personas only.
 
 ## Clean two-session topology (REQUIRED — set up before launching personas)
 
@@ -807,15 +811,14 @@ If a flag is incompatible on a given platform, gate it behind a `tmux -V`
 version check rather than letting the script abort — do not assume a single
 tmux build.
 
-## Known limitations (current)
+## Known limitations (interactive grid)
 
 - Worktree fence is NOT enforced yet — `preflight` reports the allowlist
   but `dispatch` does not reject mismatched worktrees. Future work.
 - No multi-manager coordination — if a codex manager and claude manager
   both dispatch to the same round, they will race on the round-state JSON.
   Future work adds `flock`-based shared-state locking.
-- 7/8-persona layouts (2x4, 4x2) are not auto-detected by `preflight` —
-  it iterates panes 0..5 by default. Override with `--panes 0,1,2,3,4,5,6,7`.
+- Preflight enumerates the configured personas, not all live tmux panes. Override with `--panes 0,1,2,3,4,5,6,7`.
 - Assignment file preamble enforcement is a literal substring match, not a
   structural parse. A persona can still reinterpret the file if it's
   determined to, but the preamble block makes the contract explicit and

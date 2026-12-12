@@ -1,5 +1,9 @@
 # coding plugin — Changelog
 
+## 2.7.0 — 2026-12-12
+
+- tmux-sprint 2.11.0: Add an opt-in dependency-aware batch runner with pinned worktrees, provider caps, artifact checks, review gates, private attempt logs and restart reconciliation.
+
 ## 2.6.1 — 2026-11-17
 
 Two WRFCoin skills rewritten from the current code.
