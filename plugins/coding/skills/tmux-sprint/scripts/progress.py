@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-from batch import LIVE, atomic, name, read, require
+from batch_state import LIVE, atomic, name, read, require
 
 ATTENTION = {
     "permission",
@@ -24,7 +24,16 @@ ATTENTION = {
     "changes",
     "blocked",
 }
-SIGNALS = ATTENTION | {"heartbeat", "25%", "50%", "75%", "100%", "complete", "retry"}
+SIGNALS = ATTENTION | {
+    "approved",
+    "heartbeat",
+    "25%",
+    "50%",
+    "75%",
+    "100%",
+    "complete",
+    "retry",
+}
 
 
 def checkpoints(state, now, interval, event):
@@ -88,7 +97,8 @@ def render(base, state):
 def drain(base, state, consumer, notify=None, once=False):
     require(name(consumer), "invalid consumer")
     path = base / ("cursor-" + consumer + ".json")
-    pos = read(path)["seq"] if path.exists() else 0
+    cursor = read(path) if path.exists() else {}
+    pos = cursor["seq"] if cursor.get("session") == state["session"] else 0
     require(0 <= pos <= len(state["events"]), "cursor outside event history")
     delivered = 0
     for ev in state["events"][pos:]:
@@ -108,7 +118,7 @@ def drain(base, state, consumer, notify=None, once=False):
             )
         else:
             print(payload, flush=True)
-        atomic(path, {"seq": ev["seq"]})
+        atomic(path, {"session": state["session"], "seq": ev["seq"]})
         delivered += 1
         if once:
             break

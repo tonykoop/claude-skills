@@ -126,6 +126,7 @@ class Plan(Fixture):
                 "b": dict(status="queued", provider="test", attempt=0),
             },
             session="test",
+            socket="/test/socket",
             events=[],
         )
         (self.root / "abc").mkdir()
@@ -154,6 +155,10 @@ class Plan(Fixture):
         ):
             self.assertFalse(batch.tick(self.root, self.cfg, state, 100))
             self.assertEqual(state["jobs"]["a"]["retry_at"], 130)
+            self.assertEqual([e["event"] for e in state["events"]], ["retry"])
+            self.cfg["interval"] = 7
+            self.assertFalse(batch.tick(self.root, self.cfg, state, 107))
+            self.assertEqual(state["events"][-1]["event"], "heartbeat")
             self.assertTrue(batch.tick(self.root, self.cfg, state, 131))
             self.assertEqual(state["jobs"]["a"]["status"], "budget")
 

@@ -49,6 +49,17 @@ class Alerts(unittest.TestCase):
         self.assertIn("1 changes", (self.base / "STATUS.md").read_text())
         self.assertIn("8/8 terminal", p.report(self.state))
 
+    def test_new_session_restarts_same_consumer(self):
+        self.event("changes")
+        with patch("builtins.print") as say:
+            self.assertEqual(p.drain(self.base, self.state, "chat"), 1)
+            self.state.update(session="next", events=[])
+            self.event("permission")
+            self.event("approved")
+            self.assertEqual(p.drain(self.base, self.state, "chat"), 2)
+            self.assertEqual(json.loads(say.call_args.args[0])["event"], "approved")
+            self.assertEqual(p.drain(self.base, self.state, "chat"), 0)
+
     def test_independent_cursors(self):
         for kind in ["start", "permission", "stalled", "quota", "changes", "complete"]:
             self.event(kind)
