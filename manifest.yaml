@@ -287,10 +287,10 @@ skills:
     canonical_version: 1.0.0
     runtime: codex
     repo_path: codex/skills/gh-fix-ci
-    last_updated: 2026-05-08
+    last_updated: 2026-12-12
     status: retired
     notes: >-
-      Retired 2026-08-02. Superseded by the shared gh-fix-ci implementation in
+      Retired 2026-12-12. Superseded by the shared gh-fix-ci implementation in
       plugins/coding/skills/gh-fix-ci.
 
   wrfcoin-sprint-dispatch:

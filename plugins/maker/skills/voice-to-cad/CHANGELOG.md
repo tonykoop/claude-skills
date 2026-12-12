@@ -2,4 +2,4 @@
 
 ## v0.2.1 — 2026-12-12
 
-- Keep evaluation snapshots out of discovery, restore UI metadata and align skill versions.
+- Declare the packaged voice-to-cad skill version for runtime discovery and drift checks.

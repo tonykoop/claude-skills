@@ -2,7 +2,7 @@
 
 ## v0.9.1 — 2026-12-12
 
-- Keep evaluation snapshots out of discovery, restore UI metadata and align skill versions.
+- Move the historical evaluation workspace outside plugin discovery and update its references.
 
 ## v0.9.0 — 2026-06-19 (collection-wide care dashboard — #209)
 
