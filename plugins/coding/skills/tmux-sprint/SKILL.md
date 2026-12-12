@@ -1,6 +1,6 @@
 ---
 name: tmux-sprint
-version: 2.12.0
+version: 2.13.0
 last-updated: 2026-12-12
 description: >-
   Transactional sprint-round dispatch, liveness probing, and codex-session
@@ -284,6 +284,15 @@ Every `.md` file passed to `--assignment` must contain this block verbatim:
 `scripts/dispatch.sh` validates this with a literal substring match. The
 block is in `assets/assignment-preamble.txt` — copy from there when writing
 new assignment files.
+
+#### Assignment CONSTRAINTS block (recommended, warned)
+
+Put the block from `assets/assignment-constraints.md` right after the
+preamble and fill in the owned worktree and files (no overlap with another
+live lane). It states ownership, no public disclosure, no merge, no live
+hosts, frozen artifacts, the pre-push self-review and the report line.
+`dispatch.sh` warns, but does not block, when `## CONSTRAINTS` is missing, so
+older assignment files still dispatch.
 
 ### `restart` — codex-aware session revival
 
