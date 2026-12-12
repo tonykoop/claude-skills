@@ -116,7 +116,12 @@ for p in $PANES; do
               | tail -2 | tr '\n' ' ' | tr -s '[:space:]' ' ' | cut -c1-300)"
   fi
   [ -n "${detail// /}" ] || detail="(prompt open; capture the pane to see it)"
-  identities="${identities}[$p] $(printf '%s' "$prompt_block" | cksum)"
+  # Ignore changing status lines below the dialog and prompt countdowns.
+  # Keep command text, but never persist it in the gate state.
+  identity="$(printf '%s\n' "$cap" | awk -v start="$prompt_start" -v end="$prompt_line" '
+    NR >= start && NR <= end && !/will automatically block this request in/ { print }
+  ' | cksum)"
+  identities="${identities}[$p] $identity"
   pending="${pending}[$p] ${detail}
 "
 done
