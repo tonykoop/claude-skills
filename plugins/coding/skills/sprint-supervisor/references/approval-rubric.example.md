@@ -6,14 +6,16 @@ project-specific.
 
 ## Safe to auto-approve (prompt shapes)
 
-- Direct read-only `git`, `gh`, `gpg`, or `gpgconf` inspection in the worker's
-  exact worktree, approved for the current conversation only.
+- Only the explicit read-only subcommands in SKILL.md, for example
+  `git status` or `gh pr view`, with inspected arguments and exact scope.
 - Routine file edits within the worktree the worker already owns.
-- Re-running a previously-approved command verbatim.
+- Recheck scope, arguments and current authorization on every invocation.
 - Test / lint / build invocations that do not push or deploy.
 
 ## Always escalate (never auto-approve)
 
+- Signing, GPG operations, key management and API writes. Leave owner-only
+  decisions to the owner. A prior read-only grant is insufficient.
 - Destructive git ops: `push --force`, `reset --hard`, branch/tag deletion.
 - Filesystem destruction: `rm -rf`, mass delete, overwrite outside the
   worktree.
