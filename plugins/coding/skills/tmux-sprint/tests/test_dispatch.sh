@@ -81,10 +81,11 @@ if D --round 1 --to nobody --assignment "$good" >/dev/null 2>&1; then
 fi
 
 # 5. valid dispatch -> succeeds and writes a round record
-out="$(D --round 7 --manager claude-opus-4-6 --to alice --assignment "$good" 2>&1)" \
+out="$(D --round 7 --manager claude-opus-4-6 --to alice --assignment "$good" 2>"$TMP/warning")" \
   || fail "valid dispatch should succeed; output: $out"
 [[ "$out" == *"✓ alice"* ]] || fail "expected success line for alice; got: $out"
 
+grep -q "assignment has no .*CONSTRAINTS" "$TMP/warning" || fail "expected stderr warning"
 rec="$HOME/.claude/projects/disp-test/tmux-v2/rounds/round-7.json"
 [[ -f "$rec" ]] || fail "round record not written: $rec"
 jq -e '

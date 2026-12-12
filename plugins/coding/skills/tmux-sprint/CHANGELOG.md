@@ -1,12 +1,16 @@
 # Changelog - tmux-sprint
 
-## v2.11.0 — 2026-11-30
+## v2.13.0 — 2026-12-12
 
-- Added `assets/assignment-constraints.md`, a CONSTRAINTS block for assignment
-  files: owned worktree/files, no public disclosure, no merge, no live hosts,
-  frozen artifacts, pre-push self-review, report line.
-- `dispatch.sh` warns (does not block) when an assignment has no
-  `## CONSTRAINTS` heading, so older assignment files still dispatch.
+- Align initial and revision constraints and warn on dispatch of older briefs.
+
+## v2.12.0 — 2026-12-12
+
+- Report durable progress events to a manager with optional local notifications.
+
+## v2.11.0 — 2026-12-12
+
+- Add an opt-in dependency-aware batch runner with pinned worktrees, provider caps, artifact checks, review gates, private attempt logs and restart reconciliation.
 
 ## v2.10.0 — 2026-07-30
 

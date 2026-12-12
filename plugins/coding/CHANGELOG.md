@@ -1,5 +1,20 @@
 # coding plugin — Changelog
 
+## 2.9.0 — 2026-12-12
+
+- Align initial and revision constraints and warn on dispatch of older briefs.
+
+## 2.8.0 — 2026-12-12
+
+- sprint-supervisor 1.10.0: Monitor durable batch events and escalate exceptions without granting permissions.
+- run-swarm 1.4.0: Plan role-separated batch waves with explicit review and bounded remediation.
+- sprint-update 1.3.0: Produce reconciled batch progress, review counts, checkpoints and completion reports.
+- tmux-sprint 2.12.0: Report durable progress events to a manager with optional local notifications.
+
+## 2.7.0 — 2026-12-12
+
+- tmux-sprint 2.11.0: Add an opt-in dependency-aware batch runner with pinned worktrees, provider caps, artifact checks, review gates, private attempt logs and restart reconciliation.
+
 ## 2.6.1 — 2026-11-17
 
 Two WRFCoin skills rewritten from the current code.
