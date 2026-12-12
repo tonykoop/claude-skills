@@ -209,4 +209,8 @@ done
 [ -n "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/dialog")" ] || fail "failed to block"
 [ -z "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/dialog")" ] || fail "release"
 [ -z "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/dialog")" ] || fail "same prompt rearmed"
+printf 'Bash command\n  git diff\nDo you want to proceed?\n❯ 1. Yes\nEsc to cancel\n' > "$tmp/different"
+[ -n "$(SPRINT_STOP_GATE_MAX=1 probe "$tmp/different")" ] || fail "new command inherited previous release"
+printf 'Do you want to make this edit to demo.md?\n❯ 1. Yes\n' > "$tmp/edit2"
+[ -n "$(probe "$tmp/edit2")" ] || fail "missed edit question"
 echo "stop-gate tests passed"

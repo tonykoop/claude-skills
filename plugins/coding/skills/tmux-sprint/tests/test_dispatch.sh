@@ -36,6 +36,10 @@ case "$cmd" in
     if [[ "$pane" == 3 ]]; then
       printf '%s\n' "$*" >> "$STATE/codex.log"
       if [[ "$haslit" -eq 1 ]]; then
+        if [[ "${FAKE_COMPOSED:-}" == 1 ]]; then
+          printf '• Called tool old\n%s\n' "$lit" > "$STATE/$pane.txt"
+          exit 0
+        fi
         printf '• Called tool old\n%s\nPress up to edit queued messages\n' "$lit" > "$STATE/$pane.txt"
       fi
       exit 0
@@ -108,4 +112,8 @@ D --round 8 --to dan --assignment "$good" > "$TMP/out" 2>&1
 jq -e '.dispatches[0].status == "SILENT_FAIL"' "$(dirname "$rec")/round-8.json" >/dev/null || fail "queued counted as submitted"
 [[ "$(grep -c 'Round 8:' "$STATE/codex.log")" == 1 ]] || fail "Codex text duplicated"
 [[ "$(grep -c 'C-m' "$STATE/codex.log")" == 2 ]] || fail "expected initial double submit"
+printf '❯ idle Ctx: 50%%\n' > "$STATE/3.txt"
+FAKE_COMPOSED=1 D --round 9 --to dan --assignment "$good" > "$TMP/out" 2>&1
+jq -e '.dispatches[0].status == "SILENT_FAIL"' "$(dirname "$rec")/round-9.json" >/dev/null || fail "composed counted as submitted"
+[[ "$(grep -c 'Round 9:' "$STATE/codex.log")" == 1 ]] || fail "Codex composed assignment duplicated"
 echo "dispatch tests passed"

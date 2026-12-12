@@ -283,6 +283,58 @@ if k=='b': (Path(out)/'VERDICT').write_text('CHANGES required')
         self.assertNotIn(b"interrupted", result.stdout)
         self.assertEqual(len(list(self.base.glob("*/started"))), 2)
 
+    def test_changed_head_preserves_receipt_and_releases_other_work(self):
+        self.add("a")
+        self.add("b", needs=["a"])
+        self.add("c", after=["b"])
+        self.add("d", needs=["b"])
+        # Preflight sees a valid revision. A worker then advances it.
+        repo = self.root / "b"
+        git = ["git", "-C", str(repo)]
+        subprocess.run(git + ["init", "-q"], check=True)
+        subprocess.run(
+            git
+            + [
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=local@example.invalid",
+                "-c",
+                "commit.gpgSign=false",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                "initial",
+            ],
+            check=True,
+        )
+        self.cfg["jobs"][1]["head"] = subprocess.check_output(
+            git + ["rev-parse", "HEAD"], text=True
+        ).strip()
+        self.cfg["jobs"][0]["cwd"] = "b"
+        worker = self.root / "fixture.py"
+        worker.write_text(
+            worker.read_text()
+            + """
+if k == "a":
+    import subprocess
+    subprocess.run(["git","-c","user.name=Test","-c","user.email=local@example.invalid","-c","commit.gpgSign=false","commit","-q","--allow-empty","-m","updated"],check=True)
+"""
+        )
+        self.save()
+        manager = subprocess.run(
+            self.command("run"), env=self.env, capture_output=True, timeout=15
+        )
+        self.assertEqual(manager.returncode, 1)
+        state = batch.read(self.base / "state.json")
+        self.assertTrue(state.get("finished"), manager)
+        self.assertEqual(
+            [j["status"] for j in state["jobs"].values()],
+            ["delivered", "failed", "delivered", "blocked"],
+        )
+        self.assertEqual(state["jobs"]["b"]["attempt"], 0)
+
     def test_real_pool(self):
         self.add("a")
         self.add("b", review=True)

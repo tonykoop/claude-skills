@@ -348,9 +348,9 @@ Always re-schedule unless the user has returned or an escalation triggered. If e
 |---|---|
 | `Would you like to make the following edits?` with `1. Yes / 2. don't ask again for these files (a) / 3. No` | `a Enter` |
 | `Would you like to make the following edits?` with `1. Yes / 2. No` (no `a` option) | `y Enter` |
-| `Would you like to run the following command?` for routine work | Approve only a direct `gh`, `git`, `gpg`, or `gpgconf` invocation after inspecting its exact arguments and worktree. Do **not** persist an allow rule. Avoid shell `for`, assignments, substitutions, pipelines, `eval`, cleanup chains, broad `bash`/`sh`, and destructive persistent approvals. |
-| Claude/Sonnet asks for read-only Git inspection in its exact assigned worktree | Approve **this conversation only** after checking the target worktree; do not select a settings-global or “always allow” option. |
-| `Would you like to run the following command?` for `gh pr create/comment/ready/merge`, `gh issue close/comment`, `git push` to a feature/codex branch, `git rebase`, `git push --force-with-lease` to a feature branch | `y Enter` only after the direct command and target branch are understood; never convert this into a persistent shell allowance. |
+| Routine read-only inspection | Consider only direct `git status`, `git diff`, `git log`, `git show`, `git rev-parse`, `git merge-base`, `git ls-remote`, `gh pr view/list/diff/checks` and `gh issue view/list` in the assigned worktree and repository. Check every argument for side effects. Refuse ambiguous flags, custom commands, external helpers, redirects, shell chains, substitutions and persistent allow rules. |
+| Claude asks for one of those read-only inspections | Approve once, or for this conversation only if the exact operation and target remain constrained. |
+| Writes, including PR or issue changes, pushes and history edits | Never infer write authority from the executable or a read-only grant. Leave the request pending unless the active handoff explicitly authorizes that exact operation and no refusal rule applies. Never persist a shell allowance. |
 | `Would you like to run the following command?` for `ssh` read-only ops on a config-listed host (e.g. `<host>`: dashboard scripts, `docker ps`, `find`, `ls`, `git status`) — only if the host appears in the config's allowlist | `y Enter` |
 | `Approaching rate limits — Switch to gpt-5.4-mini?` | `2 Enter` (Keep current model). The reason is **not** that downshifting is always wrong — it's that the sprint-manager may have a better plan (e.g. migrate the pane to a different provider entirely: codex → claude → gemini). Preserving model choice keeps that path open. The manager owns the pivot; the supervisor just doesn't shortcut it. |
 | Provider availability test prompt (sprint-manager dispatching a brief "are you up?" probe to a freshly-launched `claude` or `gemini` in a previously-exhausted pane) | Same rules as the corresponding edit/command rubric row apply — judge by shape, not by which CLI is asking. |
@@ -375,6 +375,8 @@ a global setting or a broad permission rule to silence the failure.
 
 If a prompt requests any of these, **do not approve and do not dismiss**. Capture context, fire a `PushNotification` to wake the user, append to `notable_events`, surface it in your next response, and pause the loop:
 
+- Signing, key management, `gpg`, `gpgconf`, `git commit -S` or `git tag -s` operations. Require the owner’s fresh, explicit typed YES for the exact signing action. Never answer a signing prompt on the owner’s behalf.
+- Destructive Git operations, deletion requests, `gh release create`, `gh workflow run`, `gh repo delete`, `gh api` writes including `gh api -X DELETE`, credentials, or account changes. Do not infer consent from an executable name or a previous approval.
 - `rm -rf` targeting paths outside the configured `worktrees_dir` (default placeholder `~/work/<project>/worktrees/`) or `/tmp/`
 - `DROP TABLE`, `DROP DATABASE`, `redis-cli FLUSHALL`, or any other live-data wipe
 - `git push --force` (without `--with-lease`) to a protected branch (default: `main` / `master`)

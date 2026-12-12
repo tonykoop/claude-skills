@@ -65,6 +65,6 @@ First-class v2.0.0 release. The maker skill set is mature and stable across 14 s
 | `yoga-sequencer` | Vinyasa class sequencing with playlist-builder handoff; heated-room safety checklist |
 | `playlist-builder` | Music playlist curation with catalog/auth-state preflight |
 
-**Maturity note:** `plugins/maker/skills/houseplant-workspace/` is a scratch evaluation workspace (benchmarking artifacts, iteration data for the `houseplant` skill) — it is not a standalone skill and carries no SKILL.md at its root. All 14 real skill directories have a `SKILL.md`.
+**Maturity note:** `tests/fixtures/houseplant-workspace/` is a scratch evaluation workspace (benchmarking artifacts, iteration data for the `houseplant` skill) — it is not a standalone skill and carries no SKILL.md at its root. All 14 real skill directories have a `SKILL.md`.
 
 **No breaking changes.** This is a promotion milestone — all skills were stable in the 1.x line; v2.0.0 marks collective maturity.
