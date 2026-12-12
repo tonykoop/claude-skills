@@ -1,5 +1,7 @@
 # Loose-skill cleanup report — 2026-06-15 (Lane F)
 
+> Superseded for gh-fix-ci. Both runtimes now use `plugins/coding/skills/gh-fix-ci`. The historical standalone Codex copy is retired.
+
 Tony's rule: every Tony-authored skill must live in exactly one of three
 first-class plugins — `coding`, `maker`, `studiopipeline` — none loose. This
 report is the REPO-side inventory + the decisions, plus a **review-then-run**

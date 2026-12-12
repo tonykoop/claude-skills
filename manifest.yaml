@@ -110,10 +110,10 @@ skills:
     notes: Cross-repository VERIFY-FIRST pull-request review sweep; never merges.
 
   voice-to-cad:
-    canonical_version: 0.2.0
+    canonical_version: 0.2.1
     runtime: shared
     repo_path: plugins/maker/skills/voice-to-cad
-    last_updated: 2026-07-02
+    last_updated: 2026-12-12
     status: active
     notes: Gated voice-first idea-to-prototype and parametric code-CAD workflow.
 
@@ -242,19 +242,18 @@ skills:
       ~/.skill-cleanup-backups/.
 
   gh-fix-ci:
-    canonical_version: 0.2.0
-    runtime: claude
+    canonical_version: 0.3.0
+    runtime: shared
     repo_path: plugins/coding/skills/gh-fix-ci
-    last_updated: 2026-06-19
+    last_updated: 2026-12-12
     status: active
     notes: >-
       Claude-usable port of the Codex-only gh-fix-ci into the coding plugin
       (consolidation). Inspects failing GitHub Actions PR checks, pulls run
       logs, extracts a failure snippet, scopes out external CI providers, and
       drafts a fix plan before implementing. Ships scripts/inspect_pr_checks.py
-      (the script the original codex SKILL referenced but never shipped). The
-      codex variant remains at codex/skills/gh-fix-ci (codex-gh-fix-ci entry).
-      v0.2.0 adds evals/evals.json (4 evals).
+      (the script the original codex SKILL referenced but never shipped).
+      v0.3.0 consolidates the active implementation for both runtimes.
 
   studio-release:
     canonical_version: 0.3.0
@@ -288,8 +287,11 @@ skills:
     canonical_version: 1.0.0
     runtime: codex
     repo_path: codex/skills/gh-fix-ci
-    last_updated: 2026-05-08
-    status: active
+    last_updated: 2026-12-12
+    status: retired
+    notes: >-
+      Retired 2026-12-12. Superseded by the shared gh-fix-ci implementation in
+      plugins/coding/skills/gh-fix-ci.
 
   wrfcoin-sprint-dispatch:
     canonical_version: 1.0.0
@@ -338,10 +340,10 @@ skills:
       repo_path from skills/ to plugins/maker/skills/.
 
   instrument-maker:
-    canonical_version: 4.5.0
+    canonical_version: 4.5.1
     runtime: shared
-    repo_path: skills/instrument-maker
-    last_updated: 2026-06-13
+    repo_path: plugins/maker/skills/instrument-maker
+    last_updated: 2026-12-12
     status: active
     notes: |
       Official public invocation and repo path are now instrument-maker. The
@@ -418,10 +420,10 @@ skills:
     notes: "v0.5.0 adds machine-runnable eval suite (5 evals: welfare-gate-before-cavity-packet, generator-backed-geometry-required-for-digital-fab, bird-bath-balcony-five-sections-required, beekeeping-decisions-route-out, tillandsia-care-routes-to-houseplant)."
 
   houseplant:
-    canonical_version: 0.9.0
+    canonical_version: 0.9.1
     runtime: shared
     repo_path: plugins/maker/skills/houseplant
-    last_updated: 2026-06-19
+    last_updated: 2026-12-12
     status: active
     notes: 'Houseplant and bonsai digital twins plus care workflows, with first-class Blender MCP support. At plugins/maker/skills/houseplant. v0.9.0 adds scripts/collection_dashboard.py — aggregates all individual chrono scripts (care_cadence, wire_window, bloom_forecast, propagation_tracker, health_triage) across the whole collection into a prioritised Markdown dashboard bucketed by urgency; 37 tests (#209). v0.8.0 adds scripts/aerial_root_tracker.py — the decision layer behind aerial_root_trace.py (#174): aerial-root lifecycle transition validation, a health/warmth intervention gate, and a remaining time-to-fused forecast (range + confidence); 12 tests. v0.7.0 adds scripts/graft_heal_window.py — the deterministic graft heal-window (multi-year range + confidence) and Medium/High risk verdict behind the grafting sandbox (#176); 13 tests. v0.6.0 adds scripts/propagation_tracker.py (parent/child lineage tree + lifecycle + rooting forecast, #177) and scripts/care_cadence.py (watering/fertilizing CHECK-cadence engine, #172). v0.5.0 adds scripts/bloom_forecast.py — deterministic bloom-window forecaster behind the bud/bloom tracker (#173). v0.4.0 adds scripts/health_triage.py — deterministic triage layer behind the CV health screening (#175). v0.3.0 (epic #209) implements the v2 feature set.'
 

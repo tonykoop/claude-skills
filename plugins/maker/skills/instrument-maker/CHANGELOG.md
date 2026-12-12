@@ -1,5 +1,9 @@
 # Changelog — instrument-maker
 
+## v4.5.1 — 2026-12-12
+
+- Preserve the legacy alias, partial-skill flag and Codex interface metadata. Synchronize the skill-local manifest.
+
 ## v4.4.7 — 2026-05-17 (issue #104)
 
 ### Added

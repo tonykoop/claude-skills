@@ -1,5 +1,9 @@
 # coding plugin — Changelog
 
+## 2.10.2 — 2026-12-12
+
+- Consolidate CI repair and retain the Codex planning workflow.
+
 ## 2.10.1 — 2026-12-12
 
 - Avoid blind Codex redispatch and clarify session-only permission handling.
