@@ -80,6 +80,25 @@ class Plan(Fixture):
             with self.assertRaises(ValueError):
                 batch.validate(self.plan)
 
+    def test_conflicting_repair_and_bad_head(self):
+        self.add("a", review=True)
+        self.add("b", needs=["a"], on_changes="a")
+        self.save()
+        with self.assertRaises(ValueError):
+            batch.validate(self.plan)
+        self.cfg["jobs"].pop()
+        self.cfg["jobs"][0]["head"] = "0" * 40
+        self.save()
+        with patch.object(batch, "check_cwd", side_effect=ValueError("wrong head")):
+            with self.assertRaises(ValueError):
+                batch.validate(self.plan)
+
+    def test_strict_verdict(self):
+        for v in (" APPROVE now", "APPROVE", "APPROVED now"):
+            (self.root / "VERDICT").write_text(v)
+            with self.assertRaises(ValueError):
+                batch.decision(self.root, {"review": True})
+
     def test_dependencies(self):
         lanes = {"a": {"status": "changes"}}
         self.assertEqual(batch.eligible({"needs": ["a"]}, lanes), "blocked")
@@ -125,6 +144,7 @@ class Plan(Fixture):
         state = dict(
             jobs={"a": dict(status="running", token="abc", provider="test", attempt=1)},
             session="test",
+            socket="/test/socket",
             events=[],
         )
         (self.root / "abc").mkdir()
@@ -146,6 +166,7 @@ class Plan(Fixture):
                 )
             },
             session="test",
+            socket="/test/socket",
             events=[],
         )
         (self.root / "abc").mkdir()
@@ -155,6 +176,14 @@ class Plan(Fixture):
             self.assertFalse(batch.tick(self.root, self.cfg, state, 100))
         with patch.object(
             batch, "tm", return_value=subprocess.CompletedProcess([], 1, stdout="")
+        ):
+            with self.assertRaisesRegex(ValueError, "unreachable"):
+                batch.tick(self.root, self.cfg, state, 102)
+            self.assertEqual(state["jobs"]["a"]["status"], "running")
+        with patch.object(
+            batch,
+            "tm",
+            return_value=subprocess.CompletedProcess([], 0, stdout="unrelated 0"),
         ):
             self.assertTrue(batch.tick(self.root, self.cfg, state, 102))
             self.assertEqual(state["jobs"]["a"]["status"], "interrupted")
@@ -171,6 +200,7 @@ class Plan(Fixture):
                 key: dict(status="queued", provider="test", attempt=0) for key in "abcd"
             },
             session="test",
+            socket="/test/socket",
             events=[],
             pins=pins,
         )
@@ -203,11 +233,50 @@ assert Path(brief).read_text()=='hello'
 print('archive me',flush=True)
 time.sleep(0.3)
 (Path(out)/'report').write_text(k)
-if k=='b': (Path(out)/'VERDICT').write_text('CHANGES')
+if k=='b': (Path(out)/'VERDICT').write_text('CHANGES required')
 """)
 
     def command(self, action):
         return [sys.executable, str(SCRIPT), action, str(self.plan)]
+
+    def test_other_server_and_literal_directory(self):
+        self.add("a")
+        self.add("c", after=["a"])
+        folder = "workspace #1"
+        (self.root / folder).mkdir()
+        for j in self.cfg["jobs"]:
+            j["cwd"] = folder
+        self.save()
+        env2 = dict(self.env, TMUX_TMPDIR=str(self.root / "elsewhere"))
+        (self.root / "elsewhere").mkdir()
+        worker = self.root / "fixture.py"
+        worker.write_text(
+            worker.read_text().replace(
+                "time.sleep(0.3)",
+                "assert Path.cwd().name=='workspace #1'\nif k=='a':time.sleep(3)",
+            )
+        )
+        mgr = subprocess.Popen(
+            self.command("run"), env=self.env, stdout=subprocess.DEVNULL
+        )
+        try:
+            for _ in range(100):
+                if list(self.base.glob("*/started")):
+                    break
+                time.sleep(0.025)
+            self.assertTrue(list(self.base.glob("*/started")))
+        finally:
+            mgr.terminate()
+            mgr.wait()
+        state = batch.read(self.base / "state.json")
+        state["jobs"]["a"]["start"] -= 60
+        batch.atomic(self.base / "state.json", state)
+        result = subprocess.run(
+            self.command("resume"), env=env2, capture_output=True, timeout=15
+        )
+        self.assertEqual(result.returncode, 0, result)
+        self.assertNotIn(b"interrupted", result.stdout)
+        self.assertEqual(len(list(self.base.glob("*/started"))), 2)
 
     def test_real_pool(self):
         self.add("a")

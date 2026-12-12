@@ -64,14 +64,14 @@ def inside(root, raw):
     return path
 
 
-def validate(plan):
+def validate(plan, *, resume=False):
     cfg = read(plan)
     require(
-        set(cfg) <= {"workers", "providers", "jobs", "interval", "stagger", "stall"},
+        set(cfg) <= {"workers", "providers", "jobs", "stagger", "stall"},
         "unknown plan key",
     )
     require(positive(cfg["workers"]), "invalid worker cap")
-    for key in ("interval", "stall"):
+    for key in ("stall",):
         require(positive(cfg.get(key, 1)), key)
     require(
         type(cfg.get("stagger", 10)) is int and cfg.get("stagger", 10) >= 0,
@@ -125,6 +125,10 @@ def validate(plan):
             )
         if "on_changes" in j:
             require(
+                j["on_changes"] not in j.get("needs", []),
+                "contradictory repair dependencies",
+            )
+            require(
                 any(
                     x["id"] == j["on_changes"] and x["id"] in seen and x.get("review")
                     for x in jobs
@@ -153,6 +157,8 @@ def validate(plan):
         require(cwd.is_dir() and brief.is_file(), "invalid worktree or brief")
         if "head" in j:
             require(re.fullmatch("[0-9a-f]{40}", j["head"]), "pin a full SHA")
+        if not resume:
+            check_cwd(j, cwd)
         pins[k] = [
             str(cwd),
             cwd.stat().st_dev,
@@ -177,8 +183,26 @@ def check_cwd(j, cwd):
         )
 
 
-def tm(*args):
-    return subprocess.run(["tmux", *args], capture_output=True, text=True)
+def socket_path():
+    # Use the caller's actual tmux server, including a custom -L or -S.
+    inherited = os.environ.get("TMUX", "").rsplit(",", 2)
+    if len(inherited) == 3 and inherited[0]:
+        return str(Path(inherited[0]).absolute())
+    directory = (
+        Path(os.environ.get("TMUX_TMPDIR") or "/tmp").resolve() / f"tmux-{os.getuid()}"
+    )
+    directory.mkdir(mode=0o700, exist_ok=True)
+    require(
+        not directory.is_symlink()
+        and directory.stat().st_uid == os.getuid()
+        and not directory.stat().st_mode & 0o077,
+        "unsafe tmux socket directory",
+    )
+    return str(directory / "default")
+
+
+def tm(socket, *args):
+    return subprocess.run(["tmux", "-S", socket, *args], capture_output=True, text=True)
 
 
 def worker(base, key, token):
@@ -188,8 +212,12 @@ def worker(base, key, token):
     require(lane["token"] == token and lane["status"] == "running", "stale worker")
     run = base / token
     pane = os.environ["TMUX_PANE"]
-    tm("set-option", "-w", "-t", pane, "remain-on-exit", "on").check_returncode()
-    tm("set-option", "-p", "-t", pane, "@batch_id", token).check_returncode()
+    tm(
+        state["socket"], "set-option", "-w", "-t", pane, "remain-on-exit", "on"
+    ).check_returncode()
+    tm(
+        state["socket"], "set-option", "-p", "-t", pane, "@batch_id", token
+    ).check_returncode()
     # Exclusive creation prevents a repeated launch from executing the same attempt.
     with (run / "started").open("x") as f:
         f.write(pane)
@@ -201,6 +229,7 @@ def worker(base, key, token):
         j = next(j for j in cfg["jobs"] if j["id"] == key)
         cwd = inside(plan.parent, j["cwd"])
         brief = inside(plan.parent, j["brief"])
+        os.chdir(cwd)
         require(
             [str(cwd), cwd.stat().st_dev, cwd.stat().st_ino, str(brief), digest(brief)]
             == state["pins"][key]
@@ -254,7 +283,7 @@ def worker(base, key, token):
     ok = result.get("decision") in GOOD
     if ok:
         # No kill-pane, and only this worker's window. Keep failures for diagnosis.
-        tm("set-option", "-w", "-t", pane, "remain-on-exit", "off")
+        tm(state["socket"], "set-option", "-w", "-t", pane, "remain-on-exit", "off")
     return 0 if ok else 1
 
 
@@ -277,9 +306,9 @@ def artifacts(run, files):
 def decision(run, j):
     if not j.get("review"):
         return "delivered"
-    word = (run / "VERDICT").read_text().split()[0]
-    require(word in VERDICTS, "invalid verdict")
-    return VERDICTS[word]
+    match = re.match(r"(APPROVE|CHANGES|BLOCKED)\s", (run / "VERDICT").read_text())
+    require(match, "invalid verdict")
+    return VERDICTS[match[1]]
 
 
 def eligible(j, lanes):
@@ -313,9 +342,7 @@ def tick(base, cfg, state, now):
         event(status, key)
 
     session = state["session"]
-    active = tm(
-        "list-panes", "-s", "-t", "=" + session, "-F", "#{@batch_id} #{pane_dead}"
-    )
+    active = tm(state["socket"], "list-panes", "-a", "-F", "#{@batch_id} #{pane_dead}")
     live = {
         x.split()[0]
         for x in active.stdout.splitlines()
@@ -383,6 +410,10 @@ def tick(base, cfg, state, now):
                     finish(k, rec["decision"])
                 except (OSError, KeyError, ValueError, IndexError):
                     finish(k, "failed")
+        elif active.returncode:
+            raise ValueError(
+                "tmux server unreachable; running reservations remain held"
+            )
         elif lane["token"] not in live and now - lane["start"] > 30:
             finish(k, "interrupted")
         else:
@@ -432,6 +463,7 @@ def tick(base, cfg, state, now):
             for x, y in jobs.items()
         ):
             continue
+        check_cwd(j, cwd)
         token = f"{k}-{lane['attempt'] + 1}-{secrets.token_hex(6)}"
         (base / token).mkdir()
         lane.update(
@@ -446,15 +478,16 @@ def tick(base, cfg, state, now):
         save()  # write-ahead record before any process starts
         args = (
             ["new-window", "-d", "-t", session + ":"]
-            if tm("has-session", "-t", "=" + session).returncode == 0
+            if tm(state["socket"], "has-session", "-t", "=" + session).returncode == 0
             else ["new-session", "-d", "-s", session]
         )
         launch = tm(
+            state["socket"],
             *args,
             "-n",
             k,
             "-c",
-            str(cwd),
+            "/",
             sys.executable,
             str(HERE),
             "_worker",
@@ -489,7 +522,7 @@ def main():
     if args.action == "status":
         print(json.dumps(read(path), indent=2))
         return 0
-    cfg, pins = validate(plan)
+    cfg, pins = validate(plan, resume=args.action == "resume")
     if args.action == "check":
         print(f"Valid plan with {len(pins)} jobs and {cfg['workers']} slots")
         return 0
@@ -505,6 +538,7 @@ def main():
         if args.action == "run":
             require(not path.exists(), "existing state: use resume")
             state = {
+                "socket": socket_path(),
                 "session": "batch-" + secrets.token_hex(6),
                 "plan": str(plan),
                 "sha": digest(plan),
@@ -522,6 +556,7 @@ def main():
             atomic(path, state)
         else:
             state = read(path)
+            require(state.get("socket"), "unbound legacy state; reconcile manually")
             require(
                 state["plan"] == str(plan)
                 and state["sha"] == digest(plan)
