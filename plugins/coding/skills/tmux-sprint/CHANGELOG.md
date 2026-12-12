@@ -1,5 +1,9 @@
 # Changelog - tmux-sprint
 
+## v2.11.0 — 2026-12-12
+
+- Add an opt-in dependency-aware batch runner with pinned worktrees, provider caps, artifact checks, review gates, private attempt logs and restart reconciliation.
+
 ## v2.10.0 — 2026-07-30
 
 - Fixed transactional dispatch verification so echoed prompt text is no longer
