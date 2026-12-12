@@ -51,3 +51,16 @@ Keep run attached to a supervisor or a dedicated manager window. The worker sess
 - The manager exits nonzero for unresolved exceptions to delivery including a recorded CHANGES, even if a subsequent remediation succeeded. Inspect the individual verdicts and effect on releases. Neither a zero exit nor a closed window authorizes publication.
 
 Workspace paths are literal. Git head pins are checked during preflight and immediately before launch. The manager rechecks completed output hashes each tick, so keep receipts small and store bulk media separately. Grace and stall intervals use the wall clock. Check for clock changes when investigating suspected stalls.
+
+### Recovery after losing the server
+
+If resume reports an unreachable socket, keep this plan and its reservations.
+Check the original host and socket with `tmux -S SOCKET list-panes -a`. When it is
+reachable, run resume on the same plan. For a permanent loss, inventory started
+attempts and their receipts, check for surviving worker processes and uncommitted
+work, and compare each affected branch and artifact with the last checkpoint.
+Do not infer completion or retry a write from a missing pane. Have the owner
+resolve uncertain effects. Once no worker is still writing, make a **new** plan
+containing only authorized unfinished work, with fresh head pins, remaining
+provider budget and references to the preserved evidence. Do not rewrite state
+or delete lock files to force a restart.

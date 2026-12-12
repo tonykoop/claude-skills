@@ -210,18 +210,22 @@ Your PR wrfcoin/<repo>#<pr-num> needs changes. Read the review comment and fix w
 
 For each finding, first show a failing regression and then show it passing.
 
-## Setup
+## PHASE 1 — REVISION SETUP
+
+If the branch or worktree does not match, stop and request the correct assignment from the lead. Do not switch branches in place.
 
     cd /home/tony/wrfcoin-public/wt-<repo>-<slug>
     git fetch origin <branch-name>
     test "$(git branch --show-current)" = "<branch-name>" || exit 1
     git merge --ff-only origin/<branch-name>
 
-## What to fix
+## PHASE 2 — FINDINGS
 
 Read the review comment on your PR:
 
     gh pr view <pr-num> --repo wrfcoin/<repo> --comments
+
+## PHASE 3 — IMPLEMENTATION
 
 Fix every Blocker. Address Warnings if you can.
 
