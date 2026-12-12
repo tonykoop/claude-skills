@@ -1,5 +1,9 @@
 # Changelog — sprint-supervisor
 
+## v1.11.0 — 2026-12-12
+
+- Scope the Stop gate to the supervisor, enumerate targets and bound repeated prompts.
+
 ## v1.10.1 — 2026-12-12
 
 - Treat completed background-shell status as idle when the current prompt is free.

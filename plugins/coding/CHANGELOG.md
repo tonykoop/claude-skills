@@ -1,5 +1,9 @@
 # coding plugin — Changelog
 
+## 2.10.0 — 2026-12-12
+
+- Scope the Stop gate to the supervisor, enumerate targets and bound repeated prompts.
+
 ## 2.9.1 — 2026-12-12
 
 - Treat completed background-shell status as idle when the current prompt is free.
