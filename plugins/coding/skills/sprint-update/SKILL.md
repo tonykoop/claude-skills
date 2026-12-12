@@ -1,16 +1,22 @@
 ---
 name: sprint-update
-version: 1.2.0
-last-updated: 2026-06-19
+version: 1.3.0
+last-updated: 2026-12-12
 description: >-
   Update the current sprint document with new merge results, persona status changes,
   and velocity stats. Use when the user says "update sprint doc", "sprint update",
   "update the sprint", or after a batch of merges to bring the sprint document current.
 ---
 
+> **Not for WRFCoin** (2026-10-30 reset: no sprint docs or personas; open questions go in `docs/plans/DECISIONS.md`). Still fine for other projects.
+
 # Sprint Document Update
 
 Update the sprint doc at `docs/plans/<date>_Sprint.md` (or the most recent sprint file).
+
+## Batch report
+
+For a non-interactive dependency pool use [progress.py show](../tmux-sprint/references/progress.md) for a read-only snapshot. Report timestamp, active workers, unstarted jobs, delivered packages, approvals, requested changes, skipped jobs, interruptions and remaining decisions separately. Call out stale timestamps or missing receipts. A job count alone cannot establish acceptance. Inspect the final independent review and scope before stating release readiness. For active supervision, consume durable alerts and relay the next update without waiting for another user question. Do not broadcast logs or create sprint documents in excluded projects.
 
 ## Read-only refresh mode
 

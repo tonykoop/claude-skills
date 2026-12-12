@@ -1,16 +1,20 @@
 ---
 name: sheet-metal
+version: 1.2.0
+last-updated: 2026-12-12
 description: >-
-  Design, review, and plan sheet metal projects from concept through native
-  SolidWorks Sheet Metal features, flat patterns, DXF/plasma or laser handoff,
-  bend sequencing, and shop fabrication. Use for boxes, trays, enclosures,
-  toolboxes, brackets, racks, chassis, horns, lofted bends, rolled forms,
-  repair panels, sculpture, props, furniture, and mixed-material builds.
-  Supports generated CAD with objective floor checks and two live SolidWorks
-  paths: prefer authenticated hwe-solidworks MCP stage-confirm tools when
-  preflight passes; use in-process VBA-editor computer control for unsupported
-  or unavailable operations. Keeps generated models provisional until human
-  DFM, bend, material, tooling, flat-pattern, and safety gates pass.
+  Design and review sheet metal, SolidWorks features, DXF flat patterns,
+  enclosure fabrication and bend sequences. Use objective geometry checks before
+  human DFM. For live SolidWorks prefer hwe-solidworks MCP after preflight or an
+  explicit VBA-editor fallback. Use for sheet metal boxes, modular toolboxes,
+  storage trays, shelves, plant stands, STAS/gallery hangers, cat furniture,
+  stackable rolling cases, hybrid wood-metal attache cases, musical horns and
+  lofted bends, combat robot chassis, electronics or PC enclosures,
+  automotive/off-road brackets and roof racks, lighting, kinetic sculpture,
+  camping/outdoor gear, food or beverage tools, camera/audio rigs, costume
+  armor, props, furniture accents, garden systems, repair panels, STEM kits,
+  geometric folded art, and Maker Nexus-style plasma, brake, shear, slip-roll,
+  welding, and finishing workflows.
 ---
 
 # Sheet Metal

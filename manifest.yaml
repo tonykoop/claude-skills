@@ -3,7 +3,7 @@
 # Update this file whenever a skill version is bumped, packaged, or deprecated.
 
 schema_version: 1
-last_updated: 2026-06-15
+last_updated: 2026-11-17
 
 install_roots:
   windows:
@@ -22,6 +22,125 @@ install_roots:
     - /home/tony/wrfcoin/core4/.gemini
 
 skills:
+  wrfcoin-agent-teams:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/wrfcoin-agent-teams
+    last_updated: 2026-11-17
+    status: retired
+    notes: >-
+      Retired 2026-11-17. The WRFCoin persona/sprint-doc process ended with the 2026-10-30 workflow reset (parallel agents with their own worktrees, no personas). Repo copy removed; history in git.
+
+  wrfcoin-heal:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/wrfcoin-heal
+    last_updated: 2026-08-02
+    status: active
+    notes: Focused WRFCoin fix-check-test loop for Rust, TypeScript, Flutter, and Solidity.
+
+  wrfcoin-launch-personas:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/wrfcoin-launch-personas
+    last_updated: 2026-11-17
+    status: retired
+    notes: >-
+      Retired 2026-11-17. Persona tmux/wt.exe launches ended with the WRFCoin 2026-10-30 workflow reset (no tmux grids or personas). Repo copy removed; history in git.
+
+  wrfcoin-sprint-planner:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/wrfcoin-sprint-planner
+    last_updated: 2026-11-17
+    status: retired
+    notes: >-
+      Retired 2026-11-17. WRFCoin lane/sprint planning was replaced by docs/plans/DECISIONS.md and future-epics.md in the 2026-10-30 reset. Repo copy removed; history in git.
+
+  wrfcoin-mobile-dev:
+    canonical_version: 2.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/wrfcoin-mobile-dev
+    last_updated: 2026-11-17
+    status: active
+    notes: >-
+      Working guide for the WRFCoin phone app (public wrfcoin/mobile, chain 888):
+      module map, dart-define flags, flutter test file-list workaround, APK builds
+      and wireless adb install. v2.0.0 rewritten from the current repo (no
+      blockchain-core FFI).
+
+  launch-audit:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/launch-audit
+    last_updated: 2026-08-02
+    status: active
+    notes: Deployment-readiness audit workflow for WRFCoin testnet and mainnet launches.
+
+  heal:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/heal
+    last_updated: 2026-08-02
+    status: active
+    notes: General Rust and TypeScript compile-test repair loop.
+
+  handoff:
+    canonical_version: 1.1.0
+    runtime: shared
+    repo_path: plugins/coding/skills/handoff
+    last_updated: 2026-12-12
+    status: active
+    notes: Persona next-issue and revision handoff prompt workflow.
+
+  review:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/review
+    last_updated: 2026-06-19
+    status: active
+    notes: VERIFY-FIRST single-pull-request review workflow; never merges.
+
+  sweep:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/sweep
+    last_updated: 2026-06-19
+    status: active
+    notes: Cross-repository VERIFY-FIRST pull-request review sweep; never merges.
+
+  voice-to-cad:
+    canonical_version: 0.2.1
+    runtime: shared
+    repo_path: plugins/maker/skills/voice-to-cad
+    last_updated: 2026-12-12
+    status: active
+    notes: Gated voice-first idea-to-prototype and parametric code-CAD workflow.
+
+  sheet-music:
+    canonical_version: 0.1.1
+    runtime: shared
+    repo_path: plugins/maker/skills/sheet-music
+    last_updated: 2026-07-03
+    status: active
+    notes: Sheet-music, fingering-chart, MIDI, and printable songbook workflow.
+
+  music-teacher:
+    canonical_version: 0.1.0
+    runtime: shared
+    repo_path: plugins/maker/skills/music-teacher
+    last_updated: 2026-06-22
+    status: active
+    notes: Learner profiling and personalized music-practice planning workflow.
+
+  clip-harvester:
+    canonical_version: 0.1.0
+    runtime: shared
+    repo_path: plugins/maker/skills/clip-harvester
+    last_updated: 2026-06-20
+    status: active
+    notes: Social-feed and screenshot capture normalized into structured ClipNotes.
+
   skills-meta:
     canonical_version: 1.0.2
     runtime: portable
@@ -45,10 +164,10 @@ skills:
       backups under ~/.skill-cleanup-backups/.
 
   tmux-sprint:
-    canonical_version: 2.9.0
+    canonical_version: 2.13.2
     runtime: claude
     repo_path: plugins/coding/skills/tmux-sprint
-    last_updated: 2026-06-19
+    last_updated: 2026-12-12
     status: active
     notes: >-
       Claude-side tmux sprint counterpart with TwinGrid blind A/B, Partner
@@ -64,10 +183,8 @@ skills:
       issue #166. v2.9.0 adds first machine-runnable eval suite (5 evals).
 
   merge-review:
-    canonical_version: 0.2.0
+    canonical_version: 1.0.0
     runtime: claude
-    repo_path: claude/skills/merge-review
-    last_updated: 2026-05-20
     repo_path: plugins/coding/skills/merge-review
     last_updated: 2026-06-19
     status: active
@@ -76,10 +193,10 @@ skills:
       from stale 1.0.0 to match SKILL.md lineage (0.1.0 initial, 0.2.0 evals).
 
   sprint-update:
-    canonical_version: 1.2.0
+    canonical_version: 1.3.0
     runtime: claude
     repo_path: plugins/coding/skills/sprint-update
-    last_updated: 2026-06-19
+    last_updated: 2026-12-12
     status: active
     notes: >-
       Adds personal GitHub sprint Queue columns for label, model, and batch
@@ -89,10 +206,10 @@ skills:
       first machine-runnable eval suite (4 evals) and corrects stale repo_path.
 
   disk-cleanup:
-    canonical_version: 1.1.0
+    canonical_version: 1.2.0
     runtime: claude
     repo_path: plugins/coding/skills/disk-cleanup
-    last_updated: 2026-06-19
+    last_updated: 2026-07-02
     status: active
     notes: >-
       Weekly-to-biweekly disk recovery: cargo clean per worktree, merged-branch
@@ -101,18 +218,17 @@ skills:
       stale repo_path.
 
   ci-triage:
-    canonical_version: 0.2.0
+    canonical_version: 0.3.0
     runtime: claude
     repo_path: plugins/coding/skills/ci-triage
-    last_updated: 2026-06-19
+    last_updated: 2026-11-17
     status: active
     notes: >-
-      Read-only CI and Dependabot health check across all 7 WRFCoin repos
-      (core4, backend, frontend, smart-contracts, infra, security-testing,
-      mobile). Fires 5 gh commands in parallel, categorizes failures as
-      billing/real/config, writes a timestamped markdown report to
-      wrfcoin/docs/ci-triage/. v0.2.0 adds first machine-runnable eval suite
-      (5 evals).
+      Read-only CI and Dependabot health check across the public WRFCoin repos
+      (list read live from gh) plus the 8 CT102 self-hosted runners. Categorizes
+      failures as real/config/stuck/flaky, flags stuck queued runs holding
+      concurrency groups, writes a timestamped report to wrfcoin/docs/ci-triage/.
+      v0.3.0 drops the billing-block logic (public repos use free hosted runners).
 
   codex-merge-manager:
     canonical_version: 1.0.0
@@ -126,19 +242,18 @@ skills:
       ~/.skill-cleanup-backups/.
 
   gh-fix-ci:
-    canonical_version: 0.2.0
-    runtime: claude
+    canonical_version: 0.3.0
+    runtime: shared
     repo_path: plugins/coding/skills/gh-fix-ci
-    last_updated: 2026-06-19
+    last_updated: 2026-12-12
     status: active
     notes: >-
       Claude-usable port of the Codex-only gh-fix-ci into the coding plugin
       (consolidation). Inspects failing GitHub Actions PR checks, pulls run
       logs, extracts a failure snippet, scopes out external CI providers, and
       drafts a fix plan before implementing. Ships scripts/inspect_pr_checks.py
-      (the script the original codex SKILL referenced but never shipped). The
-      codex variant remains at codex/skills/gh-fix-ci (codex-gh-fix-ci entry).
-      v0.2.0 adds evals/evals.json (4 evals).
+      (the script the original codex SKILL referenced but never shipped).
+      v0.3.0 consolidates the active implementation for both runtimes.
 
   studio-release:
     canonical_version: 0.3.0
@@ -173,7 +288,10 @@ skills:
     runtime: codex
     repo_path: codex/skills/gh-fix-ci
     last_updated: 2026-05-08
-    status: active
+    status: retired
+    notes: >-
+      Retired 2026-08-02. Superseded by the shared gh-fix-ci implementation in
+      plugins/coding/skills/gh-fix-ci.
 
   wrfcoin-sprint-dispatch:
     canonical_version: 1.0.0
@@ -213,7 +331,7 @@ skills:
     canonical_version: 1.4.0
     runtime: shared
     repo_path: plugins/maker/skills/maker-engineering
-    last_updated: 2026-07-09
+    last_updated: 2026-12-12
     status: active
     notes: >-
       Umbrella routing skill for physical making projects and specialist
@@ -224,10 +342,10 @@ skills:
       MCP or in-process VBA-editor computer control with live-kernel evidence.
 
   instrument-maker:
-    canonical_version: 4.5.0
+    canonical_version: 4.5.1
     runtime: shared
-    repo_path: skills/instrument-maker
-    last_updated: 2026-06-13
+    repo_path: plugins/maker/skills/instrument-maker
+    last_updated: 2026-12-12
     status: active
     notes: |
       Official public invocation and repo path are now instrument-maker. The
@@ -248,9 +366,9 @@ skills:
       See skills/instrument-maker/SKILL.md for the skill contract.
 
   yoga-sequencer:
-    canonical_version: 1.9.0
+    canonical_version: 2.1.0
     runtime: shared
-    repo_path: skills/yoga-sequencer
+    repo_path: plugins/maker/skills/yoga-sequencer
     last_updated: 2026-06-20
     status: active
     notes: Vinyasa-first shared class-sequencing skill with playlist-builder handoff output. v1.2.0 adds heated-room safety checklist and hot-room cue-volume guidance; v1.2.1 mirrors the staple-pose safety boundary into mixed-level defaults (issue #26); v1.2.2 adds worked 45/30-minute playlist handoff examples (issue #27); v1.3.0 adds the public shorthand pose thesaurus, config dashboard, and runtime loader for Epic #368 story #374; v1.4.0 adds the documented shorthand protocol and parseable five-line sample for Epic #368 story #369; v1.5.0 adds the public Transition Matrix starter model for Epic #368 story #370; v1.6.0 adds the deterministic Rosetta parallel-pair trainer and human-review quality gate for Epic #368 story #371; v1.7.0 adds phase-gated class ingest with four-array output for Epic #368 story #372; v1.8.0 adds the review-gated public Reverse Sequence Engine scaffold for Epic #368 story #373; v1.9.0 adds DJI Mic capture manifest splitting and quality gating for Epic #368 story #375.
@@ -267,7 +385,7 @@ skills:
     canonical_version: 1.2.0
     runtime: shared
     repo_path: plugins/maker/skills/sheet-metal
-    last_updated: 2026-07-09
+    last_updated: 2026-12-12
     status: active
     notes: >-
       Sheet metal CAD, SolidWorks Sheet Metal, flat-pattern, DXF/plasma,
@@ -292,7 +410,7 @@ skills:
     canonical_version: 1.8.0
     runtime: shared
     repo_path: plugins/maker/skills/reverse-engineer
-    last_updated: 2026-07-09
+    last_updated: 2026-12-12
     status: active
     notes: Portable snapshot from reverse-engineering/skills/v1/reverse-engineer for cross-platform review. v1.1.0 adds image-access preflight and degraded-mode banner (#70). v1.2.0 adds the CADFit setup, attribution, runtime matrix, and license gate for Epic #362 story #367. v1.3.0 adds the CADFit-style mesh feature extractor adapter for Epic #362 story #363. v1.4.0 adds the CADFit-shaped test_cad_program scoring adapter for Epic #362 story #364. v1.5.0 adds the CADFit correction/pruning loop for Epic #362 story #365. v1.6.0 wires CADFit into the mesh/scan-only branch for Epic #362 story #366. v1.8.0 adds the hwe-solidworks MCP-first and VBA-editor computer-control fallback workflow with live-kernel provenance.
 
@@ -305,10 +423,10 @@ skills:
     notes: "v0.5.0 adds machine-runnable eval suite (5 evals: welfare-gate-before-cavity-packet, generator-backed-geometry-required-for-digital-fab, bird-bath-balcony-five-sections-required, beekeeping-decisions-route-out, tillandsia-care-routes-to-houseplant)."
 
   houseplant:
-    canonical_version: 0.9.0
+    canonical_version: 0.9.1
     runtime: shared
     repo_path: plugins/maker/skills/houseplant
-    last_updated: 2026-06-19
+    last_updated: 2026-12-12
     status: active
     notes: 'Houseplant and bonsai digital twins plus care workflows, with first-class Blender MCP support. At plugins/maker/skills/houseplant. v0.9.0 adds scripts/collection_dashboard.py — aggregates all individual chrono scripts (care_cadence, wire_window, bloom_forecast, propagation_tracker, health_triage) across the whole collection into a prioritised Markdown dashboard bucketed by urgency; 37 tests (#209). v0.8.0 adds scripts/aerial_root_tracker.py — the decision layer behind aerial_root_trace.py (#174): aerial-root lifecycle transition validation, a health/warmth intervention gate, and a remaining time-to-fused forecast (range + confidence); 12 tests. v0.7.0 adds scripts/graft_heal_window.py — the deterministic graft heal-window (multi-year range + confidence) and Medium/High risk verdict behind the grafting sandbox (#176); 13 tests. v0.6.0 adds scripts/propagation_tracker.py (parent/child lineage tree + lifecycle + rooting forecast, #177) and scripts/care_cadence.py (watering/fertilizing CHECK-cadence engine, #172). v0.5.0 adds scripts/bloom_forecast.py — deterministic bloom-window forecaster behind the bud/bloom tracker (#173). v0.4.0 adds scripts/health_triage.py — deterministic triage layer behind the CV health screening (#175). v0.3.0 (epic #209) implements the v2 feature set.'
 
@@ -329,10 +447,10 @@ skills:
       v0.2.0 adds first machine-runnable eval suite (5 evals).
 
   playlist-builder:
-    canonical_version: 0.2.0
+    canonical_version: 0.5.0
     runtime: shared
     repo_path: plugins/maker/skills/playlist-builder
-    last_updated: 2026-06-19
+    last_updated: 2026-06-22
     status: active
     notes: "v0.2.0 adds machine-runnable eval suite (5 evals: preflight-required, no-fabrication-when-sparse, content-propriety-filter, teach-friendliness-weighting, unknown-context-fallback)."
 
@@ -345,10 +463,10 @@ skills:
     notes: "v0.1.0 initial scaffold: 6-step Hollywood pre-production review workflow (table-read, structural-polish, logistical breakdown, channel-profile alignment, greenlight verdict). Refs tonykoop/claude-skills#426."
 
   sprint-supervisor:
-    canonical_version: 1.8.0
+    canonical_version: 1.11.1
     runtime: claude
     repo_path: plugins/coding/skills/sprint-supervisor
-    last_updated: 2026-06-19
+    last_updated: 2026-12-12
     status: active
     deps:
       - sprint-manager  # cold-start handoff: supervisor bootstraps manager when no manager is running; do not reimplement manager topology here
@@ -377,10 +495,10 @@ skills:
       v0.2.0 adds first machine-runnable eval suite (5 evals).
 
   run-swarm:
-    canonical_version: 1.3.0
+    canonical_version: 1.4.0
     runtime: shared
-    repo_path: skills/run-swarm
-    last_updated: 2026-06-19
+    repo_path: plugins/coding/skills/run-swarm
+    last_updated: 2026-12-12
     status: active
     notes: Adds duplicate-aware issue filing, related-issue handling, gated label creation, manager summary queues, Tony-decision queues, skill-owner routing, and machine-readable JSON/CSV queue artifacts while preserving personal GitHub and WRFCoin swarm behavior. v1.3.0 adds first machine-runnable eval suite (4 evals).
 
@@ -389,7 +507,6 @@ skills:
     runtime: shared
     repo_path: plugins/coding/skills/source-citations
     last_updated: 2026-06-19
-    last_updated: 2026-05-22
     status: active
     notes: >-
       Bibliography + techniques catalog for instrument repos. Builds a keyed
@@ -416,17 +533,14 @@ skills:
 
   tmux-boss:
     canonical_version: 0.2.0
-    runtime: claude
+    runtime: shared
     repo_path: plugins/coding/skills/tmux-boss
-    last_updated: 2026-06-19
-    status: active
+    last_updated: 2026-08-02
+    status: retired
     notes: >-
-      Generic project-neutral operational supervisor for a tmux-based agent
-      swarm. Polls manager and worker panes on a fixed cadence (default 240s),
-      auto-approves routine permission prompts via a configurable approval
-      rubric, escalates destructive/ambiguous prompts, coordinates peer
-      instances via lockfile, and produces morning summaries. v0.2.0 adds first
-      machine-runnable eval suite (4 evals) and this manifest entry.
+      Retired 2026-08-02 and consolidated into sprint-supervisor. Its portable
+      approval rubric and operation model were retained under that skill's
+      references directory; use sprint-supervisor with a project profile.
 
   movement-arts:
     canonical_version: 0.1.0

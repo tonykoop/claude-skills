@@ -1,5 +1,7 @@
 ---
 name: maker-engineering
+version: 1.4.0
+last-updated: 2026-12-12
 description: >-
   Route physical making projects when the right specialist is unclear, the user
   asks "I want to make X", "help me design this physical thing", "is this

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.0 — 2026-12-12
+
+- Produce reconciled batch progress, review counts, checkpoints and completion reports.
+
 ## 1.2.0 — 2026-06-19
 
 - Add first machine-runnable eval suite (`evals/evals.json`): 4 evals covering

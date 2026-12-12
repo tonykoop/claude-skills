@@ -1,5 +1,9 @@
 # Changelog — houseplant
 
+## v0.9.1 — 2026-12-12
+
+- Keep evaluation snapshots out of discovery, restore UI metadata and align skill versions.
+
 ## v0.9.0 — 2026-06-19 (collection-wide care dashboard — #209)
 
 Adds `scripts/collection_dashboard.py`: the first aggregator that glues all the
@@ -221,7 +225,7 @@ The original BonsaiBot brainstorm had six more modules. Filed as `houseplant` + 
 
 ### Iteration-1 benchmark
 
-Workspace: `skills/houseplant-workspace/iteration-1/`
+Workspace: `tests/fixtures/houseplant-workspace/iteration-1/`
 
 | Metric | Codex draft (old_skill) | v0.2.0 (with_skill) | Delta |
 |---|---|---|---|

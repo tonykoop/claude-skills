@@ -1,17 +1,20 @@
 ---
 name: reverse-engineer
+version: 1.8.0
+last-updated: 2026-12-12
 description: >-
-  Analyze real objects from photos, video, sketches, scans, measurements, or
-  descriptions into uncertainty-preserving observations, inferred mechanisms,
-  confidence-marked dimensions, material/process hypotheses, measurement
-  requests, and builder handoffs. Use for "reverse engineer this", "how does
-  this work?", "make my own version", "extract dimensions", teardown work, or
-  recreating an object as editable CAD. Supports image-to-code-CAD, mesh/scan
-  CADFit analysis, and a two-path SolidWorks workflow: hwe-solidworks MCP
-  stage-confirm tools when live preflight passes, with in-process VBA-editor
-  computer control as the fallback for unavailable or unsupported operations.
-  Pair with maker-engineering, makerspace, or instrument-maker when analysis
-  becomes design or fabrication. Do not use for software reverse engineering.
+  Analyze objects, photos, video, sketches, scans, descriptions and
+  named-but-unseen artifacts. Distinguish observation from inference, record
+  unknowns, confidence-marked dimensions, materials, mechanisms and follow-up
+  measurements. Allow text-only or dictated intake. Use for "reverse engineer
+  this", "how does this work?", "make my own version of this", "extract
+  dimensions from this photo", "infer the mechanism", "what is inside this?" and
+  teardown work. Use the Parametric Recreation Branch for "turn this photo into
+  a 3D model", "recreate this as CAD" or "make a printable version of this".
+  Support image-conditioned code-CAD, editable BOSL2/OpenSCAD, and mesh/scan
+  CADFit analysis. For live SolidWorks prefer hwe-solidworks MCP after preflight
+  or an explicit VBA-editor fallback. Pair with maker-engineering, makerspace or
+  instrument-maker for fabrication. Exclude software and protocol analysis.
 ---
 
 # Reverse Engineer
