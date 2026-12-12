@@ -462,7 +462,14 @@ def tick(base, cfg, state, now):
             for x, y in jobs.items()
         ):
             continue
-        check_cwd(j, cwd)
+        try:
+            check_cwd(j, cwd)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            # A prerequisite may have advanced a shared worktree after
+            # preflight. Preserve earlier receipts and the provider budget.
+            lane["reason"] = "worktree_unavailable_or_changed"
+            finish(k, "failed")
+            continue
         token = f"{k}-{lane['attempt'] + 1}-{secrets.token_hex(6)}"
         (base / token).mkdir()
         lane.update(
