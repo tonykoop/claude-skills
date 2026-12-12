@@ -1,9 +1,8 @@
 # Changelog — gh-fix-ci
 
-## v0.3.0 — 2026-08-02
+## v0.3.0 — 2026-12-12
 
-- Consolidated the active implementation in the coding plugin and retired the
-  standalone Codex variant.
+- Consolidate CI repair and retain the Codex planning workflow.
 
 ## v0.2.0 — 2026-06-19 (structured evals)
 

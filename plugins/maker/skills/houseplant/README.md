@@ -55,7 +55,7 @@ houseplant/
     └── test_houseplant_scripts.py
 ```
 
-The iteration benchmarks live alongside the skill at `skills/houseplant-workspace/iteration-N/`. Each iteration directory contains the eval outputs, grading, timing, and a static `review.html` for human qualitative review.
+The iteration benchmarks live outside the plugin at `tests/fixtures/houseplant-workspace/iteration-N/`. Each iteration directory contains the eval outputs, grading, timing, and a static `review.html` for human qualitative review.
 
 ## Required tools
 
@@ -93,7 +93,7 @@ python3 skills/skills-meta/scripts/skills-meta.py --skill houseplant
 Tracked in [GitHub issues](https://github.com/tonykoop/claude-skills/issues?q=is%3Aissue+label%3Ahouseplant):
 
 - **v0.3.0** (epic #209) — delivered the full v2 feature set: chrono-horticultural engine (#172), bud/bloom tracker (#173), aerial-root/nebari tracker (#174), CV health diagnostics (#175), grafting sandbox (#176), and propagation tracker (#177).
-- Next: a v0.3 benchmark iteration in `houseplant-workspace/` exercising the new modules against the maintainer's *Ficus benjamina* specimen (aerial-root training, wire-removal scheduling, propagation lineage).
+- Next: a v0.3 benchmark iteration in `tests/fixtures/houseplant-workspace/` exercising the new modules against the maintainer's *Ficus benjamina* specimen (aerial-root training, wire-removal scheduling, propagation lineage).
 
 ## License
 

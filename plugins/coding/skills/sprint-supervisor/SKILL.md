@@ -1,9 +1,14 @@
 ---
 name: sprint-supervisor
-version: 1.8.0
-last-updated: 2026-06-19
-description: Babysit a running multi-pane tmux agent sprint while the user is AFK or asleep. Polls the manager pane and grid persona panes every ~4 min via ScheduleWakeup, auto-approves routine agent permission prompts using a configurable rubric, escalates destructive prompts, and produces a morning summary. Use this skill whenever the user says "watch the sprint", "supervise overnight", "I'm going to bed keep the sprint going", "babysit the panes", "keep an eye on twingrid", or invokes "/sprint-supervisor" — even without the word "supervisor". Scales by named scope — one instance handles a twingrid (18 panes), multiple instances divide-and-conquer a triplegrid or quadgrid by scoping each supervisor to a slice of grids coordinated via /tmp lockfile so peers don't double-approve. Pairs with sprint-watchdog.sh which absorbs the mechanical ~70% of approvals; this skill handles the judgment ~30% — commands, rate-limit prompts, escalation.
+version: 1.11.1
+last-updated: 2026-12-12
+description: Babysit a running multi-pane tmux agent sprint while the user is AFK or asleep. Combines event-driven Claude PermissionRequest, idle, and stop hooks with a mixed-provider tmux watchdog and a ~4 min reconciliation loop; auto-approves only narrow routine prompts, catches composed-but-unsubmitted handoffs, escalates destructive prompts, and produces a morning summary. Use this skill whenever the user says "watch the sprint", "supervise overnight", "I'm going to bed keep the sprint going", "babysit the panes", "keep an eye on twingrid", or invokes "/sprint-supervisor" — even without the word "supervisor". Scales by named scope — one instance handles a twingrid (18 panes), multiple instances divide-and-conquer a triplegrid or quadgrid by scoping each supervisor to a slice of grids coordinated via /tmp lockfile so peers don't double-approve.
 ---
+
+> **Not for WRFCoin (owner, 2026-10-30 reset).** The WRFCoin workspace no longer uses tmux
+> grids, persona panes or supervisors, and agents there must never answer another pane's
+> permission prompts. Do not use this skill in `/home/tony/wrfcoin*`; use parallel agents
+> with their own worktrees instead. It remains available for other projects.
 
 # /sprint-supervisor
 
@@ -16,6 +21,10 @@ This skill is intentionally split from the mechanical watchdog hook. The hook ab
 `tmux-boss` was consolidated here. Its portable approval rubric and operation
 model now live in `references/`; use them when adapting this supervisor to a
 different project profile.
+
+## Non-interactive batches
+
+When the user asks about batch.py, a dependency pool, or workers that exited with status zero, use the [batch reporting contract](../tmux-sprint/references/progress.md). Do not send keys, modal approvals, /goal, or persona nudges to these windows. Collect durable events with progress.py next, relay checkpoints to the user, and reconcile the final STATUS.md against review decisions before ending supervision. Escalate quota, missing input, permission, stale manager, or review blockers promptly. A planned repair can run only through an explicitly authorized on_changes dependency. Check the subsequent independent verdict. Respect provider caps and never switch providers to avoid a limit. A separate background process cannot post in this chat by itself.
 
 ## Configuration
 
@@ -76,8 +85,8 @@ The skill assumes a running sprint by default (warm-start). But it is often disp
 The cold-start detection itself is simple — capture `0:0` and the configured target sessions, and decide based on what you see:
 
 ```bash
-manager_alive=$(tmux capture-pane -t 0:0 -p 2>/dev/null | grep -cE 'codex|claude|>' || echo 0)
-targets_exist=$(tmux has-session -t twingrid-a 2>/dev/null && echo 1 || echo 0)
+tmux capture-pane -p -t 0:0 -S -20
+tmux has-session -t twingrid-a
 ```
 
 See `references/dispatch-patterns.md` for worked patterns including the mobile cold-start handshake, the scheduled-task pattern for nightly recurring supervision, and the routines integration once that capability is generally available. The forward-looking `nightly-sprint` routine design and the scheduled-task→routine migration path live in `references/routines-integration.md` (blocked on Anthropic routines GA — design-only, issue #161).
@@ -85,20 +94,46 @@ See `references/dispatch-patterns.md` for worked patterns including the mobile c
 ## Prerequisites (verify before starting)
 
 1. **Auto mode is on.** Without it, you'll prompt the user on every tool call and the whole point is defeated. If auto mode is off, ask the user to enable it before continuing.
-2. **Sprint manager is running** in tmux window `0:0`. Capture it once to confirm:
+2. **Sprint manager is running** in tmux window `0:0`. Capture it once to confirm
+   with a direct, individually targeted call (no pipeline):
    ```bash
-   tmux capture-pane -t 0:0 -p -S -20 | tail -20
+   tmux capture-pane -p -t 0:0 -S -20
    ```
 3. **Target sessions exist.** Run `tmux list-sessions` and verify your scope's targets are present.
 
 3a. **Do NOT pair this skill with a `/goal` stop-hook.** A goal bound to "finish the sprint" re-fires after every response and floods the loop with no-op "goal not satisfied" acks. Rely on ScheduleWakeup cadence + stuck-pane events. If the user sets `/goal` anyway, flag the noise once and proceed.
-4. **Watchdog hook is running** (recommended, not required). The watchdog defaults to `twingrid-a twingrid-b`, so always pass your scope's actual targets via `SPRINT_SESSIONS`. Start it after writing the lockfile in step 5 so you can pull targets straight from it. The watchdog script path is configurable (`watchdog_script` in the config; defaults to `~/.claude/skills/sprint-supervisor/scripts/sprint-watchdog.sh` or wherever the install placed it):
+4. **Event hooks and watchdog are installed** (recommended, not required).
+   Install the Claude hooks into the project settings with the actual manager
+   pane and scope. The installer preserves existing settings/hooks, writes a
+   backup, and is idempotent:
    ```bash
-   SPRINT_SESSIONS="$(python3 -c "import json; print(' '.join(json.load(open('/tmp/sprint-supervisor/<scope>.lock'))['targets']))")" \
-     nohup "$WATCHDOG_SCRIPT" > /tmp/sprint-watchdog.log 2>&1 &
+   <skill-dir>/scripts/install-hooks.sh \
+     --settings <workspace>/.claude/settings.local.json \
+     --supervisor-pane manager:0.0 \
+     --scope <scope> \
+     --supervised-panes "<pane> <pane>"
+   ```
+   `--supervised-panes` is what the `Stop` gate watches (see "Close the
+   busy-supervisor window" below); omit it and the gate falls back to the
+   lockfile's targets.
+   The `PermissionRequest` hook auto-allows only a small single-command
+   read-only allowlist plus `tmux capture-pane` / `tmux send-keys` when the
+   request originates in the declared supervisor pane. Unknown and refusal
+   shapes remain ordinary permission prompts and emit an event.
+
+   Start the mixed-provider watcher after writing the lockfile in step 5:
+   ```bash
+   nohup <skill-dir>/scripts/sprint-watchdog.sh \
+     --scope <scope> --targets "twingrid-a twingrid-b" \
+     > /tmp/sprint-supervisor/watchdog.out 2>&1 &
+   echo $! > /tmp/sprint-supervisor/<scope>.watchdog.pid
    disown
    ```
-   Check the log at `/tmp/sprint-watchdog.log` to confirm it logged `sessions='<your targets>'` rather than the default. Without the watchdog, you'll spend most of your cycles on routine edit prompts instead of judgment work. **Don't skip the `SPRINT_SESSIONS` export** — the watchdog will silently watch the wrong sessions and you'll wonder why no edit prompts ever get auto-approved (2026-05-18 lesson).
+   The watcher can also take targets from the scope lockfile. It uses two
+   consecutive idle observations, wide pane captures, and verified
+   `C-m` submission for queued handoffs. Run `--once --dry-run` before an
+   unattended launch. Without hooks/watchdog, retain the scheduled
+   reconciliation loop as the fallback.
 5. **Claim the scope.** Write a lockfile so peer supervisors can see your slice and avoid stepping on it. The lockfile is also where you persist state across wakeups so the wakeup prompt itself can stay tiny (see "Loop cadence" below):
    ```bash
    mkdir -p /tmp/sprint-supervisor
@@ -106,6 +141,7 @@ See `references/dispatch-patterns.md` for worked patterns including the mobile c
    {
      "scope": "<scope>",
      "manager_pane": "0:0",
+     "supervisor_pane": "manager:0.0",
      "targets": ["twingrid-a", "twingrid-b"],
      "started": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
      "heartbeat": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
@@ -118,6 +154,9 @@ See `references/dispatch-patterns.md` for worked patterns including the mobile c
    EOF
    ```
    Field semantics:
+   - **`supervisor_pane`** — the one pane allowed to issue standing
+     `tmux capture-pane` / `tmux send-keys` commands through the permission
+     hook. Resolve it before installation; never point it at a worker.
    - **`current_phase`** ∈ {`cold-start`, `active`, `idle`, `re-engaged`} — drives cadence (see "Loop cadence").
    - **`last_goal_achieved_seen_at`** — ISO timestamp of the most recent cycle that saw the manager's "Goal achieved" pill; used to decide when to ramp to idle cadence.
    - **`last_status_summary`** — one-line summary of the most recent action ("approved Round 32 merge loop (14 PRs)", "manager idle on Goal achieved", etc.) so the wakeup prompt can resume statefully without re-pasting context.
@@ -152,7 +191,41 @@ Resume /sprint-supervisor for scope <scope>. State in /tmp/sprint-supervisor/<sc
 ```
 This survives compact boundaries (the SKILL is re-loaded by the harness) and saves ~3KB of re-pasted rubric per cycle. Do NOT re-paste the rubric, target list, or per-iter status into the wakeup prompt — that drove ~30 wasted cycles' worth of cache bloat in the 2026-05-18 run.
 
-**Nothing wakes a paused supervisor** except a ScheduleWakeup firing, human input, or your own `PushNotification` — the watchdog/stophook only DROP marker files, they cannot resume your tool-loop. Your wake cadence is the hard latency floor; never trust a narrative that says "the hook will notify me."
+**Event wake is conditional, not magical.** `supervisor-event.sh` always writes
+the event and `.pending` marker. If the declared supervisor pane is an idle
+Claude/Codex TUI, it also sends a short file-reference nudge and verifies the
+Codex submit path with one bounded second `C-m`. It never interrupts a busy
+supervisor. ScheduleWakeup/human input remains the fallback latency floor when
+the manager is busy, absent, or not a recognized agent TUI.
+
+**Close the busy-supervisor window with the Stop gate.** Because the nudge fires
+only when the supervisor is idle, a prompt raised while the supervisor is
+mid-turn waits until the supervisor next goes idle — which is exactly when it is
+about to stop. `scripts/stop-gate.sh` runs on `Stop`, captures every pane in
+`SPRINT_SUPERVISED_PANES` (falling back to the lockfile's `supervised_panes` /
+`targets`), and returns `{"decision":"block"}` naming the pending command if any
+pane still has an unanswered permission prompt — sending the supervisor back to
+answer it instead of ending the turn. It skips panes showing `esc to interrupt`
+(prompt already answered, output still scrolling) and self-releases after
+`SPRINT_STOP_GATE_MAX` (default 5) consecutive blocks, so a refusal-shape prompt
+awaiting the owner cannot livelock the session. The gate runs only in the declared supervisor. Its per-prompt bound persists until the pending set changes or clears, independently of the single-turn stop_hook_active flag. Wire it with
+`install-hooks.sh --supervised-panes '0:0.0 2:0.0'`.
+
+This matters more than it sounds. On 2026-08-11 a Codex manager sat blocked
+through several multi-minute supervisor turns and the *user* — who was supposed
+to be asleep — had to clear the prompts by hand. Neither obvious fix works:
+polling cadence still stalls an agent for the whole interval (an agent can prompt
+five times in five minutes), and blanket auto-approval trades the stall for
+unreviewed commands. Answering promptly, enforced at the one moment the
+supervisor is guaranteed to be about to go idle, is the fix. Pair it with the
+discipline of checking supervised panes as the **first** action of every turn.
+
+The hooks are deliberately narrow. Claude's `PermissionRequest` hook may return
+an allow/deny decision, while `Notification` exposes `permission_prompt` and
+`idle_prompt`; keep matchers scoped and leave unknown commands to the model or
+user. See the official Claude Code hooks reference and hooks guide:
+`https://code.claude.com/docs/en/hooks` and
+`https://code.claude.com/docs/en/hooks-guide`.
 
 ### Pending-judgment short-circuit
 
@@ -207,29 +280,27 @@ Build a set of "panes owned by peers" from any peer lockfile whose heartbeat is 
 ### 3. Check the sprint manager
 
 ```bash
-tmux capture-pane -t 0:0 -p -S -60 | tail -60
+tmux capture-pane -p -t 0:0 -S -60
 ```
 
 If a prompt is open, apply the rubric below. The manager pane is the most load-bearing single pane — never skip it, even if a peer also claims it.
 
 ### 4. Scan your grid panes
 
-Use the bundled script:
+Resolve the specific pane IDs first, then issue **one direct tool call per pane**.
+Batch those calls in the client/tool layer so they run in parallel; do not wrap
+them in an escalated shell loop, a pipeline, or a command substitution. For
+example, the three captures below are three independently-targeted calls:
+
 ```bash
-bash <skill-dir>/scripts/grid-scan.sh <target1> <target2> ...
+tmux capture-pane -p -t twingrid-a:0.0 -S -40
+tmux capture-pane -p -t twingrid-a:0.1 -S -40
+tmux capture-pane -p -t twingrid-b:0.0 -S -40
 ```
 
-Or inline (functionally equivalent):
-```bash
-for sess in <target1> <target2>; do
-  for id in $(tmux list-panes -t "$sess" -F '#{pane_id}'); do
-    out=$(tmux capture-pane -p -t "$id" 2>/dev/null | tail -12)
-    if echo "$out" | grep -qE 'Press enter to confirm|Yes, proceed|Approaching rate limits|Would you like to'; then
-      echo "=== $id ==="; echo "$out" | tail -10; echo ""
-    fi
-  done
-done
-```
+Read each capture directly and apply the prompt rubric only to a pane that is
+not claimed by a peer. `scripts/grid-scan.sh` remains a local diagnostic helper,
+not the approval path for unattended escalated shell execution.
 
 For each stuck pane that **isn't** claimed by a peer (from step 2), apply the rubric below. **Space approvals ~2s apart** to avoid agent-pane API overload.
 
@@ -277,8 +348,9 @@ Always re-schedule unless the user has returned or an escalation triggered. If e
 |---|---|
 | `Would you like to make the following edits?` with `1. Yes / 2. don't ask again for these files (a) / 3. No` | `a Enter` |
 | `Would you like to make the following edits?` with `1. Yes / 2. No` (no `a` option) | `y Enter` |
-| `Would you like to run the following command?` for benign read-only (`npm audit`, `cargo test`, `cargo check`, `gh pr view`, `gh pr list`, `gh issue view`, `git status`, `git diff`, `git log`, `ls`, `find` with `-maxdepth`) | `p Enter` (always-allow) |
-| `Would you like to run the following command?` for `gh pr create/comment/ready/merge`, `gh issue close/comment`, `git push` to a feature/codex branch, `git rebase`, `git push --force-with-lease` to a feature branch | `y Enter` |
+| `Would you like to run the following command?` for routine work | Approve only a direct `gh`, `git`, `gpg`, or `gpgconf` invocation after inspecting its exact arguments and worktree. Do **not** persist an allow rule. Avoid shell `for`, assignments, substitutions, pipelines, `eval`, cleanup chains, broad `bash`/`sh`, and destructive persistent approvals. |
+| Claude/Sonnet asks for read-only Git inspection in its exact assigned worktree | Approve **this conversation only** after checking the target worktree; do not select a settings-global or “always allow” option. |
+| `Would you like to run the following command?` for `gh pr create/comment/ready/merge`, `gh issue close/comment`, `git push` to a feature/codex branch, `git rebase`, `git push --force-with-lease` to a feature branch | `y Enter` only after the direct command and target branch are understood; never convert this into a persistent shell allowance. |
 | `Would you like to run the following command?` for `ssh` read-only ops on a config-listed host (e.g. `<host>`: dashboard scripts, `docker ps`, `find`, `ls`, `git status`) — only if the host appears in the config's allowlist | `y Enter` |
 | `Approaching rate limits — Switch to gpt-5.4-mini?` | `2 Enter` (Keep current model). The reason is **not** that downshifting is always wrong — it's that the sprint-manager may have a better plan (e.g. migrate the pane to a different provider entirely: codex → claude → gemini). Preserving model choice keeps that path open. The manager owns the pivot; the supervisor just doesn't shortcut it. |
 | Provider availability test prompt (sprint-manager dispatching a brief "are you up?" probe to a freshly-launched `claude` or `gemini` in a previously-exhausted pane) | Same rules as the corresponding edit/command rubric row apply — judge by shape, not by which CLI is asking. |
@@ -286,6 +358,16 @@ Always re-schedule unless the user has returned or an escalation triggered. If e
 | Anything else, or a command you can't immediately classify | Capture the last 40 lines first (`tmux capture-pane -p -t <pane> -S -40`), then judge. Lean conservative — when in doubt, escalate, don't approve. |
 
 The reason this rubric is structured by prompt-pattern rather than by command-substring is that the agent CLI prompt UI is the stable surface — its options change rarely. Command shapes are not. Match the prompt, then sanity-check the command, then act.
+
+### Hook failures are evidence, not an approval signal
+
+If a pane repeatedly shows `PostToolUse hook exited code 5`, stop approving new
+hook installation or policy changes. First capture the exact pane, identify the
+hook command and its configured scope, and diagnose the failing dependency or
+exit condition. Hooks must fail safe: they may never auto-approve secrets,
+destructive commands, protected-branch pushes, Actions, or live deployment.
+Only a narrowly scoped, tested hook repair may follow the diagnosis; do not use
+a global setting or a broad permission rule to silence the failure.
 
 ## Refusal list — do NOT auto-approve, escalate to user
 
@@ -521,10 +603,10 @@ tmux is detected by `tmux-preflight.sh` and surfaced as a soft warning with
 install guidance rather than a loud failure or silent empty scan — never assume
 a single tmux build.
 
-> **Note:** `sprint-watchdog.sh` is an install-time companion (it ships into the
-> live `~/.claude` install, not this repo package). The same two portability
-> rules apply to it — `date -u +%Y-%m-%dT%H:%M:%SZ` over `date -Iseconds`, and
-> a portable pane-read loop. Apply them when that script is next packaged.
+> **Note:** `sprint-watchdog.sh`, `supervisor-event.sh`,
+> `permission-gate.sh`, `stop-gate.sh`, and `install-hooks.sh` are packaged in this skill.
+> They use portable UTC timestamps and pane-read loops; the watcher requires
+> Bash because it uses arrays and process substitution.
 
 ## Marathon mode (long-haul ~5h runs)
 
@@ -575,7 +657,7 @@ When the user returns and dismisses the supervisor:
    rm -f /tmp/sprint-supervisor/<scope>.pending
    # Keep <scope>.summary.md and <scope>.prune.log — user may want to grep them later.
    ```
-3. Stop the watchdog if you started it. **Use the bracket trick so `pkill` doesn't match its own command line and kill your shell:** `pkill -f '[s]print-watchdog.sh'` (plain `pkill -f sprint-watchdog.sh` self-matches and aborts with exit 144 — 2026-06-19 lesson). Confirm with `pgrep -f '[s]print-watchdog.sh'`.
+3. Stop the watchdog if you started it, **by its saved PID only** (record `$!` into `/tmp/sprint-supervisor/<scope>.watchdog.pid` when you start it): `kill "$(cat /tmp/sprint-supervisor/<scope>.watchdog.pid)"`. Never `pkill -f`/pattern-kill: a pattern matches other people's processes on a shared host.
 4. Don't reschedule another wakeup.
 
 ## Close-down procedure (full sprint teardown)

@@ -1,7 +1,9 @@
 ---
 name: instrument-maker
+version: 4.5.1
+last-updated: 2026-12-12
 description: >-
-  (v4.5.0) Design, document, validate, and ship musical instruments end-to-end:
+  (v4.5.1) Design, document, validate, and ship musical instruments end-to-end:
   woodwinds, strings, drums, percussion, idiophones, hybrid acoustic/electric,
   and brass/horn concepts. Covers acoustic physics, guided intake, parametric
   design tables, CAD/CNC/SolidWorks/OpenSCAD/Wolfram, DXF-first fabrication

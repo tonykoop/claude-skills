@@ -1,5 +1,78 @@
 # coding plugin — Changelog
 
+## 2.10.2 — 2026-12-12
+
+- Consolidate CI repair and retain the Codex planning workflow.
+
+## 2.10.1 — 2026-12-12
+
+- Avoid blind Codex redispatch and clarify session-only permission handling.
+
+## 2.10.0 — 2026-12-12
+
+- Scope the Stop gate to the supervisor, enumerate targets and bound repeated prompts.
+
+## 2.9.1 — 2026-12-12
+
+- Treat completed background-shell status as idle when the current prompt is free.
+
+## 2.9.0 — 2026-12-12
+
+- Align initial and revision constraints and warn on dispatch of older briefs.
+
+## 2.8.0 — 2026-12-12
+
+- sprint-supervisor 1.10.0: Monitor durable batch events and escalate exceptions without granting permissions.
+- run-swarm 1.4.0: Plan role-separated batch waves with explicit review and bounded remediation.
+- sprint-update 1.3.0: Produce reconciled batch progress, review counts, checkpoints and completion reports.
+- tmux-sprint 2.12.0: Report durable progress events to a manager with optional local notifications.
+
+## 2.7.0 — 2026-12-12
+
+- tmux-sprint 2.11.0: Add an opt-in dependency-aware batch runner with pinned worktrees, provider caps, artifact checks, review gates, private attempt logs and restart reconciliation.
+
+## 2.6.1 — 2026-11-17
+
+Two WRFCoin skills rewritten from the current code.
+
+- `wrfcoin-mobile-dev` 2.0.0: rewritten from the public `wrfcoin/mobile` repo. No more
+  `blockchain-core` FFI; real module map (wallets and vault, collect key, advisory
+  governance vote/propose signing, ladder view), `--dart-define` table for the chain 888
+  testnet, the `flutter test` file-list workaround, profile APK builds (never on
+  live-node hosts) and the wireless adb install recipe.
+- `ci-triage` 0.3.0: public repos run on free hosted runners, so the billing-block logic
+  is gone. Adds the CT102 runner count (must be 8), stuck queued/pending runs that hold
+  concurrency groups, and the jobs API when `--log-failed` is empty. Reads the current
+  public repo list; private repos dropped; old June schedule table removed.
+
+## 2.6.0 — 2026-11-17
+
+WRFCoin skills realigned with the WRFCoin 2026-10-30 workflow reset (public repos in
+`wrfcoin-public`, merge on green CI, releases only via `release.sh`, no tmux grids/personas).
+
+- Retired `wrfcoin-launch-personas`, `wrfcoin-agent-teams`, `wrfcoin-sprint-planner`
+  (manifest `status: retired`; repo copies removed, history in git).
+- `launch-audit`: security/consensus findings never go into public GitHub issues; reads the
+  public mains, not the archive clones.
+- `handoff`: fresh worktrees off the public clone with a `pwd`/origin check; no
+  `checkout -B` / `clean -fdx`; lead merges on green CI.
+- `merge-review`: green CI at HEAD is the merge gate (no billing waivers, no Codex-timeout
+  merges); consensus PRs merge one at a time and ship via `release.sh`.
+- `heal`, `wrfcoin-heal`: backend tests point Postgres/Redis at a closed port; explicit
+  `flutter test` file lists; disk guard; no builds on live-node hosts.
+- `sprint-supervisor`, `tmux-sprint`, `sprint-update`: marked not for WRFCoin (still
+  usable elsewhere). Supervisor stops its watchdog by saved PID, not `pkill -f`;
+  tmux-sprint kills only its named session, never `tmux kill-server`.
+- `disk-cleanup`: warn never to use `--include-docker` on a host that runs a chain node.
+
+## 2.4.0 — 2026-07-30
+
+- `sprint-supervisor` v1.9.0: event-driven Claude hooks, scoped safe permission
+  decisions, manager-pane nudges, mixed-grid watchdog, and queued-unsent
+  recovery with activity-based verification.
+- `tmux-sprint` v2.10.0: transactional dispatch no longer accepts echoed prompt
+  text as submission evidence.
+
 ## 2.3.0 — 2026-06-21
 
 `sprint-supervisor` (v1.4.0): add **GitHub access — app-scoped MCP rate buckets** section.

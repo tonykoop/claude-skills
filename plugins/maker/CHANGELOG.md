@@ -1,5 +1,9 @@
 # maker plugin — Changelog
 
+## 2.3.0 — 2026-12-12
+
+- Keep evaluation snapshots out of discovery, restore UI metadata and align skill versions.
+
 ## 2.2.0 — 2026-07-02
 
 Generative-CAD workflows distilled from the 2026-07-02 image→CAD breakthrough

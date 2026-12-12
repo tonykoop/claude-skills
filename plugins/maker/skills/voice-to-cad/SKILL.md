@@ -1,5 +1,7 @@
 ---
 name: voice-to-cad
+version: 0.2.1
+last-updated: 2026-12-12
 description: >-
   Turn a rough spoken or written product idea into a gated prototype: design
   brief, concept-image A/B, and parametric code CAD with provenance. Use for

@@ -1,7 +1,7 @@
 ---
 name: tmux-sprint
-version: 2.9.0
-last-updated: 2026-06-19
+version: 2.13.2
+last-updated: 2026-12-12
 description: >-
   Transactional sprint-round dispatch, liveness probing, and codex-session
   revival for persona agents running in a tmux grid. Use whenever the user
@@ -17,6 +17,11 @@ description: >-
   `/compact`.
 ---
 
+> **Not for WRFCoin (owner, 2026-10-30 reset).** The WRFCoin workspace no longer uses tmux
+> grids, persona panes or supervisors, and agents there must never answer another pane's
+> permission prompts. Do not use this skill in `/home/tony/wrfcoin*`; use parallel agents
+> with their own worktrees instead. It remains available for other projects.
+
 # tmux-sprint — Sprint Driver
 
 This skill drives an active tmux persona grid. A separate launch step
@@ -31,6 +36,14 @@ dispatch silently failed.
 > launch-side skill. The published name in this public repo collapses both
 > back into a single skill called `tmux-sprint`, since outside the wrfcoin
 > workspace the launch/drive split is an implementation detail.
+
+## Non-interactive worker pool
+
+For finite, dependency-ordered CLI assignments, follow [batch mode](references/batch.md) before dispatch. Use scripts/batch.py for workspace validation, provider limits, independent review and recovery. Keep the manager available for progress updates. The grid instructions below apply to interactive personas only.
+
+### Reporting is part of dispatch
+
+For batch runs, arrange [progress delivery](references/progress.md) before leaving the manager. Announce the actual worker count, mode and next checkpoint. Keep the conversation active while supervising to relay important events and 10–15 minute progress updates. Only leave a detached pool when the user requests background work or a monitored handoff is agreed. State who will collect progress and whether any notification channel has actually been tested. A dashboard is passive.
 
 ## Clean two-session topology (REQUIRED — set up before launching personas)
 
@@ -60,8 +73,10 @@ either terminal.
 From outside any tmux:
 
 ```bash
-# Kill any stale sessions left from prior runs
-tmux kill-server 2>/dev/null || true
+# Kill only the stale sprint sessions YOU created earlier, by name. Never
+# `tmux kill-server`: it kills every session on the socket, including the
+# user's and other agents'.
+tmux kill-session -t sprint 2>/dev/null || true
 
 # Create the manager session (this is where Claude Code runs)
 tmux new-session -d -s manager -n manager
@@ -231,23 +246,17 @@ at it.
    `Round 53: read <path> and execute. This file is a contract — do not
    edit it.`
 5. **Send text, then `C-m`** — separate send-keys calls. Never pass the
-   literal string `"Enter"`.
+   literal string `"Enter"`. For a Codex assignment send a second separate `C-m` immediately after the first.
 6. **Rate-limit by pane type.** Claude panes fire 2s apart and can
    interleave in parallel (different processes); codex panes are strictly
    sequential with 10s spacing (shared backend — 5s occasionally hit
    `overloaded_error`; 10s observed stable 2026-04-17).
-7. **Verify submission — three-tier retry.** 3s after send, recapture the
-   pane. If the prompt text appears OR a `Working`/`Processing`/tool-call
-   indicator shows, mark success. If nothing: (a) retry with fresh `C-m`;
-   (b) still nothing → full re-send (cancel copy-mode, re-send text,
-   `C-m`, wait 2×verify) — this catches the post-`/clear` race observed
-   2026-04-17 where Elsa's pane silently absorbed the initial send. Only
-   after all three tiers fail is the dispatch marked `SILENT_FAIL` and
-   logged with a ⚠️ marker so the manager sees it immediately.
-   For codex panes the `-l` paste can still be parsing when `C-m` fires; the
-   three-tier verify recovers this, but avoid `sleep 2` spacing between paste
-   and submit — 4s+ is more reliable, and a single extra `C-m` submits a pane
-   left with prompt-in-input.
+7. **Verify submission.** Check for activity or a completed response after
+   the last round marker. For Codex, wait three seconds and, if needed,
+   wait three more and check again. Never paste the assignment twice.
+   A queued footer, composed text or prior-turn activity cannot establish
+   delivery. Mark uncertain submissions SILENT_FAIL for manual inspection.
+   Other runtimes retain a bounded Enter retry followed by one resend.
 8. **Persist round state.** Append the complete record to
    `~/.claude/projects/<project-slug>/tmux-v2/rounds/round-<N>.json`.
    The record survives manager-pane `/compact` and is readable by a second
@@ -267,6 +276,15 @@ Every `.md` file passed to `--assignment` must contain this block verbatim:
 `scripts/dispatch.sh` validates this with a literal substring match. The
 block is in `assets/assignment-preamble.txt` — copy from there when writing
 new assignment files.
+
+#### Assignment CONSTRAINTS block (recommended, warned)
+
+Put the block from `assets/assignment-constraints.md` right after the
+preamble and fill in the owned worktree and files (no overlap with another
+live lane). It states ownership, no public disclosure, no merge, no live
+hosts, frozen artifacts, the pre-push self-review and the report line.
+`dispatch.sh` warns, but does not block, when `## CONSTRAINTS` is missing, so
+older assignment files still dispatch.
 
 ### `restart` — codex-aware session revival
 
@@ -798,15 +816,14 @@ If a flag is incompatible on a given platform, gate it behind a `tmux -V`
 version check rather than letting the script abort — do not assume a single
 tmux build.
 
-## Known limitations (current)
+## Known limitations (interactive grid)
 
 - Worktree fence is NOT enforced yet — `preflight` reports the allowlist
   but `dispatch` does not reject mismatched worktrees. Future work.
 - No multi-manager coordination — if a codex manager and claude manager
   both dispatch to the same round, they will race on the round-state JSON.
   Future work adds `flock`-based shared-state locking.
-- 7/8-persona layouts (2x4, 4x2) are not auto-detected by `preflight` —
-  it iterates panes 0..5 by default. Override with `--panes 0,1,2,3,4,5,6,7`.
+- Preflight enumerates the configured personas, not all live tmux panes. Override with `--panes 0,1,2,3,4,5,6,7`.
 - Assignment file preamble enforcement is a literal substring match, not a
   structural parse. A persona can still reinterpret the file if it's
   determined to, but the preamble block makes the contract explicit and

@@ -12,8 +12,9 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 export HOME="$TMP/home"; mkdir -p "$HOME"
 export TMUX_SPRINT_PROJECT="disp-test"
 
-# Fake tmux: capture-pane reads STATE/<pane>.txt; send-keys -l overwrites it
-# (simulating the prompt echoing into the pane). Seed all panes IDLE.
+# Fake tmux: capture-pane reads STATE/<pane>.txt; send-keys -l leaves the
+# prompt composed, and the following C-m transitions it to Working. This proves
+# that an echoed prompt alone no longer satisfies dispatch verification.
 STATE="$TMP/state"; mkdir -p "$STATE"; export STATE
 for p in 0 1 2 3 4 5; do printf '❯ idle  Ctx: 50%%\n' > "$STATE/$p.txt"; done
 BIN="$TMP/bin"; mkdir -p "$BIN"
@@ -31,7 +32,22 @@ done
 pane="${target##*.}"
 case "$cmd" in
   capture-pane) cat "$STATE/$pane.txt" 2>/dev/null || true;;
-  send-keys)    [[ "$haslit" -eq 1 ]] && printf '%s\n' "$lit" > "$STATE/$pane.txt";;
+  send-keys)
+    if [[ "$pane" == 3 ]]; then
+      printf '%s\n' "$*" >> "$STATE/codex.log"
+      if [[ "$haslit" -eq 1 ]]; then
+        printf '• Called tool old\n%s\nPress up to edit queued messages\n' "$lit" > "$STATE/$pane.txt"
+      fi
+      exit 0
+    fi
+    if [[ "$haslit" -eq 1 ]]; then
+      printf 'COMPOSED:%s\n' "$lit" > "$STATE/$pane.txt"
+    elif [[ "${args[*]}" == *"C-m"* ]] && grep -q '^COMPOSED:' "$STATE/$pane.txt" 2>/dev/null; then
+      sed 's/^COMPOSED://' "$STATE/$pane.txt" > "$STATE/$pane.next"
+      printf '• Working (1s • esc to interrupt)\n' >> "$STATE/$pane.next"
+      mv "$STATE/$pane.next" "$STATE/$pane.txt"
+    fi
+    ;;
 esac
 exit 0
 EOF
@@ -72,10 +88,11 @@ if D --round 1 --to nobody --assignment "$good" >/dev/null 2>&1; then
 fi
 
 # 5. valid dispatch -> succeeds and writes a round record
-out="$(D --round 7 --manager claude-opus-4-6 --to alice --assignment "$good" 2>&1)" \
+out="$(D --round 7 --manager claude-opus-4-6 --to alice --assignment "$good" 2>"$TMP/warning")" \
   || fail "valid dispatch should succeed; output: $out"
 [[ "$out" == *"✓ alice"* ]] || fail "expected success line for alice; got: $out"
 
+grep -q "assignment has no .*CONSTRAINTS" "$TMP/warning" || fail "expected stderr warning"
 rec="$HOME/.claude/projects/disp-test/tmux-v2/rounds/round-7.json"
 [[ -f "$rec" ]] || fail "round record not written: $rec"
 jq -e '
@@ -85,4 +102,10 @@ jq -e '
   .dispatches[0].status == "OK"
 ' "$rec" >/dev/null || fail "round record shape wrong: $(cat "$rec")"
 
+# A previous turn plus a queued assignment must never count as a landing.
+printf '❯ idle Ctx: 50%%\n' > "$STATE/3.txt"
+D --round 8 --to dan --assignment "$good" > "$TMP/out" 2>&1
+jq -e '.dispatches[0].status == "SILENT_FAIL"' "$(dirname "$rec")/round-8.json" >/dev/null || fail "queued counted as submitted"
+[[ "$(grep -c 'Round 8:' "$STATE/codex.log")" == 1 ]] || fail "Codex text duplicated"
+[[ "$(grep -c 'C-m' "$STATE/codex.log")" == 2 ]] || fail "expected initial double submit"
 echo "dispatch tests passed"
