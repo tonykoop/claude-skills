@@ -188,6 +188,12 @@ def main(argv=None) -> int:
 
     out = a.output or (repo / "explorer.html")
 
+    # A workshop study has its own source and local calculations.
+    # The cloud sync may still render a separate output for comparison.
+    if out.is_file() and 'name="hz-study" content="authored"' in out.read_text(encoding="utf-8", errors="replace"):
+        print(f"{repo_name}: retained authored workshop study at {out}")
+        return 0
+
     # Greenfield (or explicit --force): full template render.
     if a.force or not out.exists():
         out.write_text(render(repo, embed_url), encoding="utf-8")
