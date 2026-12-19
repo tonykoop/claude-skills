@@ -1,5 +1,8 @@
 ---
 name: run-benchmark
+metadata:
+  version: "0.2.0"
+  last-updated: "2026-06-19"
 description: >-
   Run or review an AI-agent benchmark contribution with reproducible,
   integrity-preserving evidence. Use for eval-harness runs, score verification,

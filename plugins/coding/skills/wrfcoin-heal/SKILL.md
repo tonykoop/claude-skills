@@ -1,41 +1,23 @@
 ---
 name: wrfcoin-heal
-description: Run a focused WRFCoin fix-check-test loop for Rust, TypeScript, Flutter, or Solidity changes. Use when a persona branch is failing checks or needs a tight iterate-until-green workflow.
+metadata:
+  version: "1.1.0"
+  last-updated: "2026-12-18"
+description: >-
+  Repair a scoped WRFCoin build, test or runtime regression in Rust, TypeScript, Flutter or Solidity. Use for implementation and verification. Use sync diagnosis for read-only incidents.
 ---
 
-# WRFCoin Heal
+# Repair a WRFCoin regression
 
-Use a scoped compile and test loop after implementation work.
+Confirm the current issue, permitted files, active origin, base and head. Use a dedicated worktree from the active repository. Reject archived remotes. Preserve private plans, user changes and existing tests.
 
-For a generic Rust or TypeScript repair loop outside WRFCoin, use `heal`.
+1. Reproduce the reported fault first. Capture the exact failing assertion, or the compiler diagnostic for a build failure. Check for baseline failures at the same toolchain and feature set.
+2. Identify the smallest relevant layer. Check storage available on the actual target volume, role and project rules. Use a separate build path on CT102 for heavy Core4 builds. CT103 is for assigned Desktop work. Never build on a live producer. Never use a shared target or a temporary filesystem for heavy Rust builds. Distinguish the build floor, workstation warning and backup requirements.
+3. Fix one logical problem. Check affected callers and negative cases. Rerun the original failing test followed by adjacent suites. Verify executed counts and include skipped or ignored cases. An empty filter, a mock-only pass or a successful compile is insufficient evidence of runtime behavior.
+4. Record exact source, command, test scope and result. Report a pre-existing failure separately. Keep any public PR action, review verdict, live rollout, signing and device upgrade within the user's explicit scope.
 
-## Process
+## Examples
 
-1. Detect the smallest reasonable scope.
-2. Run compile or type checks first.
-3. Fix root-cause errors before broader tests.
-4. Run targeted tests next.
-5. Repeat until green or a real design decision blocks progress.
-
-## Scope examples
-
-- Rust crate: `cargo check -p <crate>`
-- Rust targeted tests: `cargo test -p <crate> <test_name>`
-- TypeScript: `npx tsc --noEmit`
-- Jest (backend): `DATABASE_URL=postgres://127.0.0.1:1/x REDIS_URL=redis://127.0.0.1:1 npx jest --no-coverage`
-  (unset, backend tests hit the LIVE local Postgres/Redis)
-- Flutter: `flutter test <explicit test files>` (the full suite hangs on ws on two files; CI runs them)
-- Solidity: `npx hardhat test`
-
-## Rules
-
-- Work in a worktree of `/home/tony/wrfcoin-public/<repo>`, never in `/home/tony/wrfcoin/<repo>`
-  (read-only archive clones).
-- Rust: stop if `df -h /` shows under 20 GB free; never point a cargo target dir at /tmp.
-- Build and test on the workstation or CT102 only, never on a host running a live node.
-
-- Fix one logical problem per round.
-- Do not refactor unrelated code during a heal loop.
-- When a struct or API changes, search all usages before re-running checks.
-- Treat known pre-existing failures as non-goals unless the task is explicitly to fix them.
-- Stop and surface blockers when the failure requires a product or architecture decision.
+- Core4 on the assigned host uses its pinned Rust toolchain and lockfile. Use `cargo test --locked -p wrfcoin-p2p --lib` for P2P. For focused filters use the repository's nonvacuous wrapper if available. Confirm the expected test name ran.
+- Backend unit tests require isolated fixtures or command-local overrides such as `DATABASE_URL=postgres://127.0.0.1:1/x REDIS_URL=redis://127.0.0.1:1 npx jest --no-coverage --runInBand <test-file>`. Unset values can reach live services.
+- Use the project's package manager and pinned versions for type checks and targeted tests. For mobile verify the target, signer, application data and golden vectors through wrfcoin-mobile-dev.

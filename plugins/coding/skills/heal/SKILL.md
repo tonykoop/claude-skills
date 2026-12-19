@@ -1,5 +1,8 @@
 ---
 name: heal
+metadata:
+  version: "1.0.1"
+  last-updated: "2026-12-18"
 description: >-
   Self-healing compile/test loop for Rust and TypeScript. Runs the test suite, diagnoses
   failures, fixes them, and iterates until green — up to a configurable max rounds. Use
@@ -13,7 +16,7 @@ description: >-
 Autonomous fix-compile-test iteration. Runs the test suite, reads errors, fixes code,
 and repeats until everything passes or the iteration cap is hit.
 
-For a WRFCoin persona branch, use `wrfcoin-heal` for its focused multi-stack loop.
+For WRFCoin, route repairs to [wrfcoin-heal](../wrfcoin-heal/SKILL.md) before executing any commands below. Keep private diagnostics separate from publication.
 
 This eliminates the manual back-and-forth that accounts for ~25 friction incidents per
 sprint (buggy_code + wrong_approach), especially in Rust where compile cycles are expensive.

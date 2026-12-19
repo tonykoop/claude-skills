@@ -1,5 +1,11 @@
 # coding plugin — Changelog
 
+## 2.11.0 (Claude) / 1.10.0 (Codex) — 2026-12-18
+
+- Add five WRFCoin workflows for testing, diagnostics, release support, Windows previews and cross-repository contracts.
+- Replace automatic PR messages and legacy persona handoffs with private review and explicit delivery.
+- Update mobile, CI and build-host guidance. Fix metadata detection and measured cleanup reporting.
+
 ## 2.10.2 — 2026-12-12
 
 - Consolidate CI repair and retain the Codex planning workflow.

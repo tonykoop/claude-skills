@@ -3,7 +3,7 @@
 # Update this file whenever a skill version is bumped, packaged, or deprecated.
 
 schema_version: 1
-last_updated: 2026-11-17
+last_updated: 2026-12-18
 
 install_roots:
   windows:
@@ -17,11 +17,48 @@ install_roots:
     - /home/tony/wrfcoin/.claude
     - /home/tony/wrfcoin/.codex
     - /home/tony/wrfcoin/.gemini
-  legacy:
-    - /home/tony/wrfcoin/core4/.claude
-    - /home/tony/wrfcoin/core4/.gemini
 
 skills:
+  wrfcoin-launch-contract-review:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/wrfcoin-launch-contract-review
+    last_updated: 2026-12-18
+    status: active
+    notes: Cross-repository caller and provider review with private reporting.
+
+  wrfcoin-windows-preview:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/wrfcoin-windows-preview
+    last_updated: 2026-12-18
+    status: active
+    notes: Trace Windows previews from PR through merged binaries and in-place updates.
+
+  wrfcoin-release-support:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/wrfcoin-release-support
+    last_updated: 2026-12-18
+    status: active
+    notes: Separate operator gates, comparison evidence, recovery and receipt verification.
+
+  wrfcoin-sync-diagnosis:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/wrfcoin-sync-diagnosis
+    last_updated: 2026-12-18
+    status: active
+    notes: Read-only synchronization and attestation diagnosis using time-aligned observations.
+
+  wrfcoin-testnet-tdd:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/coding/skills/wrfcoin-testnet-tdd
+    last_updated: 2026-12-18
+    status: active
+    notes: Isolated regressions, failure controls and actual test execution.
+
   wrfcoin-agent-teams:
     canonical_version: 1.0.0
     runtime: shared
@@ -32,12 +69,12 @@ skills:
       Retired 2026-11-17. The WRFCoin persona/sprint-doc process ended with the 2026-10-30 workflow reset (parallel agents with their own worktrees, no personas). Repo copy removed; history in git.
 
   wrfcoin-heal:
-    canonical_version: 1.0.0
+    canonical_version: 1.1.0
     runtime: shared
     repo_path: plugins/coding/skills/wrfcoin-heal
-    last_updated: 2026-08-02
+    last_updated: 2026-12-18
     status: active
-    notes: Focused WRFCoin fix-check-test loop for Rust, TypeScript, Flutter, and Solidity.
+    notes: Verify the active checkout, isolate tests, and report nonzero executed counts.
 
   wrfcoin-launch-personas:
     canonical_version: 1.0.0
@@ -58,56 +95,52 @@ skills:
       Retired 2026-11-17. WRFCoin lane/sprint planning was replaced by docs/plans/DECISIONS.md and future-epics.md in the 2026-10-30 reset. Repo copy removed; history in git.
 
   wrfcoin-mobile-dev:
-    canonical_version: 2.0.0
+    canonical_version: 2.1.0
     runtime: shared
     repo_path: plugins/coding/skills/wrfcoin-mobile-dev
-    last_updated: 2026-11-17
+    last_updated: 2026-12-18
     status: active
-    notes: >-
-      Working guide for the WRFCoin phone app (public wrfcoin/mobile, chain 888):
-      module map, dart-define flags, flutter test file-list workaround, APK builds
-      and wireless adb install. v2.0.0 rewritten from the current repo (no
-      blockchain-core FFI).
+    notes: Preserve installed data, check the device and signer, and account for excluded tests.
 
   launch-audit:
-    canonical_version: 1.0.0
+    canonical_version: 2.0.0
     runtime: shared
     repo_path: plugins/coding/skills/launch-audit
-    last_updated: 2026-08-02
+    last_updated: 2026-12-18
     status: active
-    notes: Deployment-readiness audit workflow for WRFCoin testnet and mainnet launches.
+    notes: Private launch evidence review without automatic labels, issues or dispatch.
 
   heal:
-    canonical_version: 1.0.0
+    canonical_version: 1.0.1
     runtime: shared
     repo_path: plugins/coding/skills/heal
-    last_updated: 2026-08-02
+    last_updated: 2026-12-18
     status: active
-    notes: General Rust and TypeScript compile-test repair loop.
+    notes: Route WRFCoin fixes to the dedicated isolated test loop.
 
   handoff:
-    canonical_version: 1.1.0
+    canonical_version: 2.0.0
     runtime: shared
     repo_path: plugins/coding/skills/handoff
-    last_updated: 2026-12-12
+    last_updated: 2026-12-18
     status: active
-    notes: Persona next-issue and revision handoff prompt workflow.
+    notes: Private task briefs and scoped delivery to existing agents without exposing operator plans.
 
   review:
-    canonical_version: 1.0.0
+    canonical_version: 1.1.0
     runtime: shared
     repo_path: plugins/coding/skills/review
-    last_updated: 2026-06-19
+    last_updated: 2026-12-18
     status: active
-    notes: VERIFY-FIRST single-pull-request review workflow; never merges.
+    notes: Private single-PR verdicts by default, sharing merge-review evidence requirements.
 
   sweep:
-    canonical_version: 1.0.0
+    canonical_version: 1.1.0
     runtime: shared
     repo_path: plugins/coding/skills/sweep
-    last_updated: 2026-06-19
+    last_updated: 2026-12-18
     status: active
-    notes: Cross-repository VERIFY-FIRST pull-request review sweep; never merges.
+    notes: Scope reviews to named repositories and recheck changes before approved posting.
 
   voice-to-cad:
     canonical_version: 0.2.1
@@ -142,14 +175,12 @@ skills:
     notes: Social-feed and screenshot capture normalized into structured ClipNotes.
 
   skills-meta:
-    canonical_version: 1.0.2
-    runtime: portable
-    repo_path: skills/skills-meta
-    last_updated: 2026-06-19
+    canonical_version: 1.0.3
+    runtime: shared
+    repo_path: plugins/coding/skills/skills-meta
+    last_updated: 2026-12-18
     status: active
-    notes: >-
-      Portable drift-audit skill for Claude, Codex, Gemini, and desktop
-      installs. evals/evals.json added in v1.0.2 (5 evals).
+    notes: Report missing version and date on known skills. Exclude archived sources from default routing.
 
   tmux-v2:
     canonical_version: 2.0.0
@@ -164,71 +195,44 @@ skills:
       backups under ~/.skill-cleanup-backups/.
 
   tmux-sprint:
-    canonical_version: 2.13.2
-    runtime: claude
+    canonical_version: 2.13.3
+    runtime: shared
     repo_path: plugins/coding/skills/tmux-sprint
-    last_updated: 2026-12-12
+    last_updated: 2026-12-18
     status: active
-    notes: >-
-      Claude-side tmux sprint counterpart with TwinGrid blind A/B, Partner
-      Peek templates, label-aware sprint batching/model-picker routing, and a
-      provider-failover contract for budget-exhausted pane recovery. v2.5.0
-      adds agy/Antigravity (Gemini) as a first-class pane type (liveness,
-      submission, ~/.gemini permission routing, agy -p vs interactive, quota
-      warning) and a tmux 3.2+/bash-3.2/BSD-date Compatibility section. v2.6.0
-      adds Codex /goal lane integration (dispatch.sh --goal, codex-goal-contract
-      reference, goal test) resolving issue #117. v2.8.0 implements the
-      provider-failover detection/state slice (provider_failover.py: exhaustion
-      detection, round-state record, morning-summary table; no keystrokes) for
-      issue #166. v2.9.0 adds first machine-runnable eval suite (5 evals).
+    notes: Keep WRFCoin outside automated grid dispatch.
 
   merge-review:
-    canonical_version: 1.0.0
-    runtime: claude
+    canonical_version: 2.0.0
+    runtime: shared
     repo_path: plugins/coding/skills/merge-review
-    last_updated: 2026-06-19
+    last_updated: 2026-12-18
     status: active
-    notes: >-
-      evals/evals.json added in v0.2.0 (5 evals). canonical_version corrected
-      from stale 1.0.0 to match SKILL.md lineage (0.1.0 initial, 0.2.0 evals).
+    notes: Pin the PR head and base. Separate review, authorized publication, merge and deployment.
 
   sprint-update:
-    canonical_version: 1.3.0
-    runtime: claude
+    canonical_version: 1.3.1
+    runtime: shared
     repo_path: plugins/coding/skills/sprint-update
-    last_updated: 2026-12-12
+    last_updated: 2026-12-18
     status: active
-    notes: >-
-      Adds personal GitHub sprint Queue columns for label, model, and batch
-      metadata while preserving themed dispatch grouping, plus stale issue
-      refresh, read-only refresh reporting, PR pressure clustering, and archive
-      follow-up checks before regenerating sprint dispatch prompts. v1.2.0 adds
-      first machine-runnable eval suite (4 evals) and corrects stale repo_path.
+    notes: Exclude WRFCoin from persona-based templates and examples.
 
   disk-cleanup:
-    canonical_version: 1.2.0
-    runtime: claude
+    canonical_version: 1.3.0
+    runtime: shared
     repo_path: plugins/coding/skills/disk-cleanup
-    last_updated: 2026-07-02
+    last_updated: 2026-12-18
     status: active
-    notes: >-
-      Weekly-to-biweekly disk recovery: cargo clean per worktree, merged-branch
-      pruning, npm/pnpm cache cleaning, optional Docker prune, and WSL VHD shrink
-      prompt. v1.1.0 adds first machine-runnable eval suite (4 evals) and corrects
-      stale repo_path.
+    notes: Report measured changes and command failures. Reject unsafe cleanup targets.
 
   ci-triage:
-    canonical_version: 0.3.0
-    runtime: claude
+    canonical_version: 1.0.0
+    runtime: shared
     repo_path: plugins/coding/skills/ci-triage
-    last_updated: 2026-11-17
+    last_updated: 2026-12-18
     status: active
-    notes: >-
-      Read-only CI and Dependabot health check across the public WRFCoin repos
-      (list read live from gh) plus the 8 CT102 self-hosted runners. Categorizes
-      failures as real/config/stuck/flaky, flags stuck queued runs holding
-      concurrency groups, writes a timestamped report to wrfcoin/docs/ci-triage/.
-      v0.3.0 drops the billing-block logic (public repos use free hosted runners).
+    notes: Compare runs with exact checks, distinguish hidden evidence and retired runner policy.
 
   codex-merge-manager:
     canonical_version: 1.0.0
@@ -297,12 +301,33 @@ skills:
     canonical_version: 1.0.0
     runtime: codex
     repo_path: codex/skills/wrfcoin-sprint-dispatch
-    last_updated: 2026-06-15
+    last_updated: 2026-12-18
     status: retired
-    notes: >-
-      Retired 2026-06-15. Folded into sprint-supervisor + sprint-update +
-      tmux-sprint (coding plugin). Repo + live-install copies removed; backups
-      under ~/.skill-cleanup-backups/.
+    notes: Retired persona dispatch. Use private task handoffs and the active brief for WRFCoin.
+
+  wrfcoin-persona-handoff:
+    canonical_version: 1.0.0
+    runtime: codex
+    repo_path: codex/skills/wrfcoin-persona-handoff
+    last_updated: 2026-12-18
+    status: retired
+    notes: Consolidated into the private handoff workflow.
+
+  wrfcoin-merge-review:
+    canonical_version: 1.0.0
+    runtime: codex
+    repo_path: codex/skills/wrfcoin-merge-review
+    last_updated: 2026-12-18
+    status: retired
+    notes: Consolidated into merge-review with separate authorization for publication and merge.
+
+  wrfcoin-sprint-update:
+    canonical_version: 1.0.0
+    runtime: codex
+    repo_path: codex/skills/wrfcoin-sprint-update
+    last_updated: 2026-12-18
+    status: retired
+    notes: Use the current private brief and decision log instead of persona queues.
 
   idea-incubator:
     canonical_version: 1.15.0
@@ -463,22 +488,14 @@ skills:
     notes: "v0.1.0 initial scaffold: 6-step Hollywood pre-production review workflow (table-read, structural-polish, logistical breakdown, channel-profile alignment, greenlight verdict). Refs tonykoop/claude-skills#426."
 
   sprint-supervisor:
-    canonical_version: 1.11.1
-    runtime: claude
+    canonical_version: 1.11.2
+    runtime: shared
     repo_path: plugins/coding/skills/sprint-supervisor
-    last_updated: 2026-12-12
+    last_updated: 2026-12-18
     status: active
     deps:
       - sprint-manager  # cold-start handoff: supervisor bootstraps manager when no manager is running; do not reimplement manager topology here
-    notes: >-
-      Overnight sprint babysitter for multi-pane tmux grids. Pairs with
-      sprint-watchdog.sh (mechanical ~70% of approvals); this skill handles
-      judgment ~30% — commands, rate-limit prompts, escalation, morning
-      summary. Scales by named scope across twingrid/triplegrid/quadgrid via
-      /tmp lockfile. v1.5.0 adds tmux-preflight.sh (#163). v1.6.0 adds
-      sprint-dispatch-watcher.sh (#160). v1.7.0 adds evals/evals.json (5
-      evals); collapses duplicate version keys in SKILL.md. v1.8.0
-      genericizes morning-summary.md for public release (Refs #164).
+    notes: Remove conflicting WRFCoin examples and clarify the supervisor boundary.
 
   run-benchmark:
     canonical_version: 0.2.0
@@ -495,12 +512,12 @@ skills:
       v0.2.0 adds first machine-runnable eval suite (5 evals).
 
   run-swarm:
-    canonical_version: 1.4.0
+    canonical_version: 1.4.1
     runtime: shared
     repo_path: plugins/coding/skills/run-swarm
-    last_updated: 2026-12-12
+    last_updated: 2026-12-18
     status: active
-    notes: Adds duplicate-aware issue filing, related-issue handling, gated label creation, manager summary queues, Tony-decision queues, skill-owner routing, and machine-readable JSON/CSV queue artifacts while preserving personal GitHub and WRFCoin swarm behavior. v1.3.0 adds first machine-runnable eval suite (4 evals).
+    notes: Keep audit outputs private unless publication is authorized and honor delegation constraints.
 
   source-citations:
     canonical_version: 0.2.0
@@ -519,17 +536,12 @@ skills:
       v0.2.0 adds first machine-runnable eval suite (5 evals).
 
   scaffold-hygiene:
-    canonical_version: 0.2.0
-    runtime: claude
+    canonical_version: 1.0.0
+    runtime: shared
     repo_path: plugins/coding/skills/scaffold-hygiene
-    last_updated: 2026-06-19
+    last_updated: 2026-12-18
     status: active
-    notes: >-
-      Read-only scaffolding hygiene sweep across WRFCoin multi-repo workspace.
-      Launches 4 parallel sub-agents (build/CI, env vars/Docker, cross-repo API
-      contracts, docs/operator guides), files GitHub issues for real drift, and
-      writes a timestamped report. v0.2.0 adds first machine-runnable eval suite
-      (4 evals) and adds this canonical manifest entry.
+    notes: Trace scaffolding drift to current repositories and separate reports from filing.
 
   tmux-boss:
     canonical_version: 0.2.0

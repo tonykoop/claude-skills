@@ -1,5 +1,10 @@
 # Changelog — disk-cleanup
 
+## 1.3.0 — 2026-12-18
+
+Report measured changes and command failures. Reject unsafe cleanup targets.
+
+
 ## 1.2.0 — 2026-07-02
 
 - Add opt-in **stale worktree removal** (`--prune-worktrees`, dry-run by default,

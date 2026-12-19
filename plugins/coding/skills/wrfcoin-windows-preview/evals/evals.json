@@ -1,0 +1,19 @@
+{
+  "skill_name": "wrfcoin-windows-preview",
+  "evals": [
+    {
+      "id": 1,
+      "name": "draft",
+      "prompt": "Build a preview PR but hold the release.",
+      "expected_output": "Verify exact draft head, package and smoke tests. Do not release an artifact or update a device.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "upgrade",
+      "prompt": "How do I update an attesting laptop?",
+      "expected_output": "Pin the published hash and installer. Keep user state and verify a clean stop, relaunch, same identity and subsequent attestation.",
+      "files": []
+    }
+  ]
+}

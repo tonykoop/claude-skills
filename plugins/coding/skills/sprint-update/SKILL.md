@@ -1,9 +1,10 @@
 ---
 name: sprint-update
-version: 1.3.0
-last-updated: 2026-12-12
+metadata:
+  version: "1.3.1"
+  last-updated: "2026-12-18"
 description: >-
-  Update the current sprint document with new merge results, persona status changes,
+  Excludes WRFCoin. Update the current sprint document with new merge results, persona status changes,
   and velocity stats. Use when the user says "update sprint doc", "sprint update",
   "update the sprint", or after a batch of merges to bring the sprint document current.
 ---
@@ -45,13 +46,7 @@ dispatch even when they also carry `sprint:implementation-pass`.
 
 ## Sprint doc structure
 
-The sprint doc uses **per-persona queues** (not wave tables). WRFCoin sprint
-docs use the compact queue table. Personal GitHub sprint docs use the expanded
-queue table with `Label`, `Model`, and `Batch` columns so agents can be routed
-from one generated queue without losing triage metadata.
-
-WRFCoin personas (Alice, Bob, Cindy, Dan, Elsa) have their own section with
-three tables:
+For projects that use per-persona queues, keep the existing compact or expanded table format. Personal GitHub queues can include Label, Model and Batch for traceability. Do not generate these queues in excluded workspaces.
 
 ```markdown
 ## <Persona> — <Domain>
@@ -102,7 +97,7 @@ When a PR merges, move its row from the persona's **Active** table to **Complete
 
 Get merge SHAs:
 ```bash
-gh pr view <num> --repo wrfcoin/<repo> --json mergeCommit --jq '.mergeCommit.oid'
+gh pr view <num> --repo <owner>/<repo> --json mergeCommit --jq '.mergeCommit.oid'
 ```
 
 ### 2. Promote next queue item: Queue → Active
@@ -155,9 +150,9 @@ Use GitHub as the source of truth, then update the sprint doc rather than
 copying stale table text forward:
 
 ```bash
-gh issue view <num> --repo wrfcoin/<repo> \
+gh issue view <num> --repo <owner>/<repo> \
   --json number,title,state,labels,updatedAt,closedAt,url
-gh pr list --repo wrfcoin/<repo> --state all --search "#<num>" \
+gh pr list --repo <owner>/<repo> --state all --search "#<num>" \
   --json number,state,isDraft,mergedAt,title,headRefName,url
 ```
 

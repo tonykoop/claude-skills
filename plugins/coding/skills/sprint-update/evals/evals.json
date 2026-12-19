@@ -17,9 +17,9 @@
     },
     {
       "id": 3,
-      "name": "wrfcoin-persona-queue-update",
-      "prompt": "Update Alice's queue — she finished round 52.",
-      "expected_output": "Updates the Alice section of the current sprint doc: moves completed round-52 items to the Completed table (with Issue, Repo, PR, SHA, Wave columns), updates the Active table with any in-progress items, and refreshes the Queue table with next-priority work; reads the sprint doc first to understand current state; confirms the persona, round, and sprint doc path before writing; does NOT update other personas' sections or regenerate the whole sprint doc.",
+      "name": "excluded-workspace",
+      "prompt": "Refresh the WRFCoin persona grid.",
+      "expected_output": "Honor the workspace exclusion, consult the current private brief and do not regenerate a legacy queue.",
       "files": []
     },
     {

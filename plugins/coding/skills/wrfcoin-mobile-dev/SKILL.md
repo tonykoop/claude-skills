@@ -1,7 +1,8 @@
 ---
 name: wrfcoin-mobile-dev
-version: 2.0.0
-last-updated: 2026-11-17
+metadata:
+  version: "2.1.0"
+  last-updated: "2026-12-18"
 description: >-
   Working guide for the WRFCoin phone app (Flutter/Dart, public repo
   wrfcoin/mobile, chain 888 testnet). Use when creating, changing, testing,
@@ -28,9 +29,8 @@ golden vectors.
   clone: never branch or open PRs there.
 - Before `gh pr create`: print `pwd` and `git remote get-url origin`; it must be
   `wrfcoin/mobile`.
-- Version: read `version:` in `pubspec.yaml` (0.1.3+6 on main at 2026-11-17; the
-  owner's phone ran 0.1.3+5). Every public APK needs a higher build number (`+N`)
-  than the last one, or Android refuses the update.
+- Read the version in pubspec.yaml, the signed channel manifest and the target's installed package. Verify package name, signing certificate, installed build, intended network and device before release or install. Require a higher build number for an upgrade.
+
 - Old issue and PR numbers in comments (`mobile#…`, `backend#…`, `core4#…`) point
   at the private `*-archive` repos, not the public ones.
 
@@ -95,24 +95,19 @@ Full list with file names: [references/architecture.md](references/architecture.
 
 Checks from CONTRIBUTING: `flutter analyze --no-pub`, tests, `flutter build apk --debug`.
 
-On the workstation a bare `flutter test` hangs for an hour or more on two files that
-bind local sockets: `test/integration/testnet_smoke_probe_test.dart` and
-`test/services/api/certificate_pinning_test.dart`. Run an explicit list instead:
+Previously, two local socket tests hung. Check the current checkout and run each separately with a timeout and isolated dependencies. A timed-out test remains unverified. Confirm actual coverage on the same CI revision before crediting it.
 
 ```bash
-find test -name '*_test.dart' \
-  ! -path test/integration/testnet_smoke_probe_test.dart \
-  ! -path test/services/api/certificate_pinning_test.dart \
-  | sort | xargs flutter test --no-pub --concurrency=2
+timeout 180 flutter test --no-pub test/integration/testnet_smoke_probe_test.dart
+timeout 180 flutter test --no-pub test/services/api/certificate_pinning_test.dart
 ```
 
-About 5–8 minutes. Say in the PR that CI covers those two files (CI runs the full
-suite on hosted runners). Stop a stuck run by its exact PID, never by pattern.
+Run the full suite when possible. If blocked, list exact excluded cases and run the remainder by explicit filename. Confirm nonzero test counts. Never direct a test at a live endpoint without approval.
 
 ## Build an APK
 
 - Builds run in GitHub CI (`ci.yml` builds a debug APK; `mobile-release.yml` is the
-  signed store pipeline), on the workstation, or on CT102. **Never build on a host
+  signed store pipeline), or on a designated build host such as CT102. **Never build on a host
   that runs a live chain node** (Mango, the N5/CT101 producer).
 - Tester APK (debug-signed, profile mode):
   `WRFCOIN_CHAIN_ID=888 scripts/build_profile_apk.sh https://wrfcoin.com/api`.
@@ -122,26 +117,13 @@ suite on hosted runners). Stop a stuck run by its exact PID, never by pattern.
   script and release key. Don't build or publish that one without the lead.
 - Run `flutter clean` before a build that changes defines.
 
-## Install on the owner's phone (wireless adb)
+## Upgrade an authorized device
 
-- `adb connect <phone-ip>:<connect-port>`. If that fails while the phone pings,
-  re-pair: on the phone, Wireless debugging > Pair device with pairing code, then
-  `adb pair <phone-ip>:<pair-port> <code>` and connect again. The pairing port is not
-  the connect port.
-- The APK is ~80 MB and Wi-Fi adb runs ~0.3 MB/s (4–5 minutes). Run it in the
-  background with no short `timeout`.
-- `adb install -r` on a file name with `+` fails. Push to a plain name, check, install,
-  remove:
+Treat compilation, signing, an install, a live transaction and publication as separate steps. Obtain the applicable owner authorization and check that the intended device is selected. Pair interactively. Never put a pairing code, signing credential or recovery material in a command argument, chat or logs.
 
-```bash
-adb push wrfcoin-<version>.apk /data/local/tmp/wrfcoin.apk
-adb shell sha256sum /data/local/tmp/wrfcoin.apk   # compare with the local sha256sum
-adb shell pm install -r /data/local/tmp/wrfcoin.apk
-adb shell rm /data/local/tmp/wrfcoin.apk
-```
+Compare the candidate package ID, version code, network, signature and certificate with the installation on that device. Stop on conflict. Never uninstall, clear storage or downgrade to force a match. Preserve all wallet data. Use a unique remote staging filename when needed, verify the transferred digest, install with `adb -s "$SERIAL" install -r "$APK"` for a compatible local APK, and remove only the temporary file created for this operation. Verify the package and launch again after the upgrade.
 
-Uninstalling wipes the wallet (`allowBackup=false`), so always install over the top
-with the same signer.
+Record device acceptance, API receipt, transaction inclusion and public download separately. A successful upload alone does not prove on-chain inclusion.
 
 ## Rules
 
@@ -151,4 +133,4 @@ with the same signer.
 - Signing code changes need matching golden vectors from core4/backend/frontend;
   never "fix" a vector to make a test pass.
 - UI changes include a screenshot at phone and desktop width in the PR.
-- Merge on green CI.
+- Merge only if requested, after rechecking CI at the authorized head.

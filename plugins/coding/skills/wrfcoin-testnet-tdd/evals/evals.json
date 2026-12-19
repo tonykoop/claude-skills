@@ -1,0 +1,19 @@
+{
+  "skill_name": "wrfcoin-testnet-tdd",
+  "evals": [
+    {
+      "id": 1,
+      "name": "test",
+      "prompt": "Test the backend change.",
+      "expected_output": "Use isolated endpoints, verify the initial failure and nonzero executed tests. Never relaunch the live stack.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "desktop",
+      "prompt": "Validate the assigned Desktop build on CT103.",
+      "expected_output": "Keep the authorized host, endpoint and worktree. Do not run builds on producers or publish anything.",
+      "files": []
+    }
+  ]
+}

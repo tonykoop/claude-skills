@@ -44,6 +44,7 @@ PERSONAS_RE='(alice|bob|cindy|dan|elsa|frank)'
 while [ $# -gt 0 ]; do
     case "$1" in
         --apply)            APPLY=1; shift ;;
+        --dry-run)          APPLY=0; shift ;;
         --include-docker)   INCLUDE_DOCKER=1; shift ;;
         --confirm)          CONFIRM_DOCKER=1; shift ;;
         --skip-branches)    SKIP_BRANCHES=1; shift ;;
@@ -75,7 +76,7 @@ bytes_to_human() {
 dir_size_bytes() {
     local d=$1
     [ -d "$d" ] || { echo 0; return; }
-    du -sb "$d" 2>/dev/null | awk '{print $1}'
+    du -sk "$d" 2>/dev/null | awk '{printf "%.0f", $1 * 1024}'
 }
 
 is_live_branch() {
@@ -111,6 +112,20 @@ echo "Workspace: $WORKSPACE_DIR"
 echo
 
 total_freed=0
+clean_failures=0
+if [[ -n "$TARGET_WORKTREE" ]]; then SKIP_BRANCHES=1; fi
+if [[ "$INCLUDE_DOCKER" == 1 ]]; then
+    case "$WORKSPACE_DIR:$PWD" in
+        *"/wrfcoin"*|*"/r888"*) echo "Refusing Docker pruning in WRFCoin workspaces" >&2; exit 2 ;;
+    esac
+    # Include stopped containers. Their volumes must survive maintenance.
+    if ! nodes=$(docker ps -a --format '{{.Names}} {{.Image}}' 2>/dev/null); then
+        echo "Cannot verify Docker host role" >&2; exit 2
+    fi
+    if grep -Eiq 'wrfcoin|native-chain|oracle-attester' <<< "$nodes"; then
+        echo "Refusing Docker pruning on a chain host" >&2; exit 2
+    fi
+fi
 declare -A wt_freed
 
 echo "--- Worktree cleanup ---"
@@ -125,21 +140,46 @@ for wt in "$WORKTREES_DIR"/*/; do
         continue
     fi
 
+    if [[ -L "${wt%/}" || -L "$wt/target" || -L "$target_dir" ]]; then
+        echo "  $name cleanup failed: symlink in cleanup path"
+        clean_failures=$((clean_failures + 1))
+        continue
+    fi
+
     # Safety: refuse cargo clean if uncommitted work exists, unless --force
+    if ! state=$(git -C "$wt" status --porcelain 2>/dev/null); then
+        echo "  $name cleanup failed: cannot establish worktree status"
+        clean_failures=$((clean_failures + 1))
+        continue
+    fi
     if [ "$FORCE" -ne 1 ]; then
-        dirty=$(git -C "$wt" status --porcelain 2>/dev/null | wc -l)
+        dirty=$(printf '%s' "$state" | awk 'END {print NR+0}')
         if [ "$dirty" -gt 0 ]; then
             printf "  %-30s SKIP (uncommitted: %d files; use --force to override)\n" "$name" "$dirty"
             continue
         fi
     fi
 
-    size=$(dir_size_bytes "$target_dir")
+    if ! size=$(dir_size_bytes "$target_dir") || [[ ! $size =~ ^[0-9]+$ ]]; then
+        echo "  $name cleanup failed: cannot measure target"
+        clean_failures=$((clean_failures + 1))
+        continue
+    fi
     if [ "$APPLY" -eq 1 ]; then
-        (cd "$wt" && cargo clean --target-dir target/debug 2>/dev/null) || true
+        if ! (cd "$wt" && cargo clean --target-dir target/debug); then
+            echo "  $name cleanup failed: cargo clean returned an error"
+            clean_failures=$((clean_failures + 1))
+            continue
+        fi
+        if ! after=$(dir_size_bytes "$target_dir") || [[ ! $after =~ ^[0-9]+$ ]]; then
+            echo "  $name cleanup failed: cannot measure remaining bytes"
+            clean_failures=$((clean_failures + 1))
+            continue
+        fi
+        size=$((size > after ? size - after : 0))
         printf "  %-30s freed %s (target/debug/)\n" "$name" "$(bytes_to_human "$size")"
     else
-        printf "  %-30s would free %s (target/debug/)\n" "$name" "$(bytes_to_human "$size")"
+        printf "  %-30s would free up to %s (target/debug/)\n" "$name" "$(bytes_to_human "$size")"
     fi
 
     wt_freed["$name"]=$size
@@ -206,7 +246,9 @@ if [ "$SKIP_BRANCHES" -eq 0 ]; then
         repo_name=$(basename "$repo_dir")
 
         # Get merged branches (excluding main + current)
-        git -C "$repo_dir" fetch origin --prune --quiet 2>/dev/null || continue
+        if [ "$APPLY" -eq 1 ]; then
+            git -C "$repo_dir" fetch origin --quiet 2>/dev/null || continue
+        fi
         merged=$(git -C "$repo_dir" branch --merged origin/main 2>/dev/null \
             | sed 's/^[* ] //' \
             | grep -vE '^(main|master|HEAD)$' || true)
@@ -317,4 +359,8 @@ else
     echo "  Re-run with --apply to actually clean."
 fi
 
+if [ "$clean_failures" -ne 0 ]; then
+    echo "Failed cleanup operations: $clean_failures" >&2
+    exit 1
+fi
 exit 0

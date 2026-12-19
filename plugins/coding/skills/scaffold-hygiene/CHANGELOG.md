@@ -1,5 +1,10 @@
 # Changelog — scaffold-hygiene
 
+## 1.0.0 — 2026-12-18
+
+Trace scaffolding drift to current repositories and separate reports from filing.
+
+
 ## 0.2.0 — 2026-06-19
 
 - Add first machine-runnable eval suite (`evals/evals.json`): 4 evals covering

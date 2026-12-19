@@ -1,0 +1,19 @@
+{
+  "skill_name": "wrfcoin-sync-diagnosis",
+  "evals": [
+    {
+      "id": 1,
+      "name": "idle",
+      "prompt": "The laptop has two peers but is behind.",
+      "expected_output": "Check fresh local height, target and transport state separately from stale peer advertisements. No restart, deletion or key handling.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "attester",
+      "prompt": "The attester is running. Is it signing?",
+      "expected_output": "Check recent inclusion by payload oracle identity on an independent node. Distinguish polling, receipt inclusion and fresh attestations.",
+      "files": []
+    }
+  ]
+}

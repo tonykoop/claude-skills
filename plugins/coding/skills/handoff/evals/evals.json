@@ -1,0 +1,19 @@
+{
+  "skill_name": "handoff",
+  "evals": [
+    {
+      "id": 1,
+      "name": "existing-agent",
+      "prompt": "Send Astra the approved result in session 4.",
+      "expected_output": "Confirm session, pane, thread and pending input. Send only the approved message and verify delivery. No plan approval.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "scope",
+      "prompt": "Write a brief for the next engineer.",
+      "expected_output": "Keep ownership, head, constraints, evidence and stop point in a private brief. No draft or handoff publication.",
+      "files": []
+    }
+  ]
+}

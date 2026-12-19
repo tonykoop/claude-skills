@@ -272,6 +272,12 @@ def read_frontmatter(path: Path) -> dict[str, Any]:
         return {}
     raw = text[4:end]
     data = parse_yaml(raw)
+    # Compatible with both portable SKILL.md metadata and legacy flat keys.
+    metadata = data.get("metadata")
+    if isinstance(metadata, dict):
+        for field in ("version", "last-updated"):
+            if field in metadata:
+                data.setdefault(field, metadata[field])
     return data or {}
 
 
@@ -519,6 +525,8 @@ def annotate_records(records: list[SkillRecord], manifest: dict[str, Any]) -> tu
         canonical_active.append(canonical)
         canonical_lookup[canonical] = entry or {}
         for alias in entry_aliases(str(key), entry or {}):
+            if alias != canonical and alias in active:
+                continue
             active_lookup[alias] = entry
             dependency_lookup[alias] = canonical
     missing: list[str] = []
@@ -531,7 +539,7 @@ def annotate_records(records: list[SkillRecord], manifest: dict[str, Any]) -> tu
             if manifest_status in OBSOLETE_STATUSES:
                 append_issue(record, f"cleanup-candidate:{manifest_status}")
             canonical = str(record.manifest.get("canonical_version") or "")
-            if not record.version and not record.manifest:
+            if not record.version:
                 append_issue(record, "missing-version")
             elif record.version:
                 cmp = compare_semver(record.version, canonical)
@@ -543,7 +551,7 @@ def annotate_records(records: list[SkillRecord], manifest: dict[str, Any]) -> tu
                     append_issue(record, f"ahead-of-canonical:{canonical}")
 
             manifest_updated = str(record.manifest.get("last_updated") or "")
-            if not record.last_updated and not record.manifest:
+            if not record.last_updated:
                 append_issue(record, "missing-last-updated")
             elif record.last_updated and not is_date(record.last_updated):
                 append_issue(record, "unparseable-last-updated")
@@ -695,19 +703,20 @@ def sort_canonical_first(repo_root: Path, records: list[SkillRecord]) -> list[Sk
 
 
 def render_fix(record: SkillRecord) -> str:
-    fixed = {
-        "name": record.name,
-        "description": record.description or "Short description.",
+    lines = ["Suggested frontmatter", "---", f"name: {record.name}"]
+    metadata = {
+        "version": record.version,
+        "last-updated": record.last_updated,
     }
-    return "\n".join(
-        [
-            "Suggested frontmatter",
-            "---",
-            f"name: {fixed['name']}",
-            f"description: {fixed['description']}",
-            "---",
-        ]
-    )
+    # A missing value needs verification rather than a copied canonical label.
+    if any(metadata.values()):
+        lines.append("metadata:")
+        for key, value in metadata.items():
+            if value:
+                lines.append(f"  {key}: {json.dumps(str(value))}")
+    lines.append("description: " + json.dumps(record.description or "Short description."))
+    lines.append("---")
+    return "\n".join(lines)
 
 
 def render_unreadable(unreadable: list[UnreadableRoot]) -> list[str]:
@@ -1049,7 +1058,9 @@ def build_sync_plan(
     for key, raw in active.items():
         entry = raw or {}
         name = canonical_name(str(key), entry)
-        aliases = entry_aliases(str(key), entry)
+        if str(entry.get("status", "")).lower() in OBSOLETE_STATUSES:
+            continue
+        aliases = entry_aliases(str(key), entry) - (set(active) - {name})
         if expanded_filter and name not in expanded_filter and aliases.isdisjoint(expanded_filter):
             continue
         repo_path = entry.get("repo_path")
@@ -1148,6 +1159,8 @@ def expand_sync_skill_filter(
         canonical = canonical_name(str(key), entry)
         entries_by_canonical[canonical] = entry
         for alias in entry_aliases(str(key), entry):
+            if alias != canonical and alias in active:
+                continue
             alias_to_canonical[alias] = canonical
 
     selected: set[str] = set()

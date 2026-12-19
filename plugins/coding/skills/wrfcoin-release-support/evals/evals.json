@@ -1,0 +1,19 @@
+{
+  "skill_name": "wrfcoin-release-support",
+  "evals": [
+    {
+      "id": 1,
+      "name": "resume",
+      "prompt": "Resume the rollout after Mango.",
+      "expected_output": "Inspect receipts, host revisions and the log first. Preserve the interactive owner gate. Do not relaunch the full deployment.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "verify",
+      "prompt": "A common-height read failed during restart.",
+      "expected_output": "Record an inconclusive read. Preserve prior evidence and verify the specific recovery step, without inventing a fork.",
+      "files": []
+    }
+  ]
+}

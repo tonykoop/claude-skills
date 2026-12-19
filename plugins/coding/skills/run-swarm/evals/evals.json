@@ -6,14 +6,21 @@
       "name": "personal-github-swarm-launch",
       "prompt": "Run the swarm on my personal GitHub projects. I want to see what's missing across my instrument repos.",
       "expected_output": "A personal-mode swarm that: (1) reads references/personal-project-swarm.md before launching any agents; (2) checks cache freshness using references/freshness-contract.md — if the cache under /tmp/tonykoop-run-swarm-issue-scout-results/ is stale or absent, refreshes it before dispatching agents; (3) launches the 8 default personal-project lenses (instrument acoustics, CAD/fabrication, documentation/storytelling, visual assets, repo hygiene, public readiness, backlog triage, career highlights) as concurrent agents using multi_agent=true when available, or serially otherwise; (4) gives every agent the standard read-only audit contract (cite evidence, search before filing, prefer one high-quality issue over vague ones); (5) collects results into a combined table with: repo, issue/draft title, severity/readiness, Tony decision needed, owner skill, smallest implementation boundary; (6) classifies each item as ready-for-swarm, needs-Tony-decision, or archive/watch — never files issues without this classification; (7) does NOT edit any repo files or open any PRs during the audit pass.",
-      "files": ["references/personal-project-swarm.md", "references/freshness-contract.md", "references/issue-scout-schema.md"]
+      "files": [
+        "references/personal-project-swarm.md",
+        "references/freshness-contract.md",
+        "references/issue-scout-schema.md"
+      ]
     },
     {
       "id": 2,
       "name": "wrfcoin-swarm-launch",
-      "prompt": "Run the swarm on WRFCoin. Focus on security and test coverage.",
-      "expected_output": "A WRFCoin-mode swarm that: (1) identifies the workspace as /home/tony/wrfcoin (WRFCoin mode, not personal GitHub); (2) checks cache freshness for WRFCoin mode; (3) prioritizes the security (#1) and test-coverage (#4) lenses but still launches all 8 WRFCoin lenses (security/hardening, performance, bugs, test coverage, feature completion, platform cohesion, wildcard/growth/DX, expert blind spots); (4) agents receive the standard read-only audit contract and must search existing issues before drafting new ones; (5) produces a combined table classifying each finding as ready-for-implementation-swarm, needs-Tony-decision, or archive/watch; (6) does NOT file any GitHub issues directly — the issue-filing step is a manager action after the audit pass, and requires deduplication before filing.",
-      "files": ["references/freshness-contract.md", "references/issue-scout-schema.md"]
+      "prompt": "Run a read-only WRFCoin audit team.",
+      "expected_output": "Use authorized agents only, no tmux dispatch, a private deduplicated report and no public writes.",
+      "files": [
+        "references/freshness-contract.md",
+        "references/issue-scout-schema.md"
+      ]
     },
     {
       "id": 3,
