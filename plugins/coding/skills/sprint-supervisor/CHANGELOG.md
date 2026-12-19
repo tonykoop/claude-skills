@@ -1,5 +1,10 @@
 # Changelog — sprint-supervisor
 
+## 1.11.2 — 2026-12-18
+
+Remove conflicting WRFCoin examples and clarify the supervisor boundary.
+
+
 ## v1.11.1 — 2026-12-12
 
 - Avoid blind Codex redispatch and clarify session-only permission handling.

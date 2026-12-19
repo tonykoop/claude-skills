@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 — 2026-12-18
+
+Keep audit outputs private unless publication is authorized and honor delegation constraints.
+
+
 ## v1.4.0 — 2026-12-12
 
 - Plan role-separated batch waves with explicit review and bounded remediation.

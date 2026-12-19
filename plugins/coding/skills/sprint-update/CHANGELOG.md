@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 — 2026-12-18
+
+Exclude WRFCoin from persona-based templates and examples.
+
+
 ## v1.3.0 — 2026-12-12
 
 - Produce reconciled batch progress, review counts, checkpoints and completion reports.

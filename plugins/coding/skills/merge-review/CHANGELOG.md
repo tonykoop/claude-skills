@@ -1,5 +1,10 @@
 # Changelog — merge-review
 
+## 2.0.0 — 2026-12-18
+
+Pin the PR head and base. Separate review, authorized publication, merge and deployment.
+
+
 ## v0.2.0 — 2026-06-19 (structured evals)
 
 Added `evals/evals.json` — the skill's first machine-runnable eval suite

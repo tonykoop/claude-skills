@@ -1,5 +1,10 @@
 # Changelog - tmux-sprint
 
+## 2.13.3 — 2026-12-18
+
+Keep WRFCoin outside automated grid dispatch.
+
+
 ## v2.13.2 — 2026-12-12
 
 - Avoid blind Codex redispatch and clarify session-only permission handling.

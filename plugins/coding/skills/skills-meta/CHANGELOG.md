@@ -1,5 +1,10 @@
 # Changelog — skills-meta
 
+## 1.0.3 — 2026-12-18
+
+Report missing version and date on known skills. Support portable metadata. Keep archived aliases from shadowing active names and exclude retired entries from sync.
+
+
 ## v1.0.2 — 2026-06-19 (structured evals + bidirectional drift detection)
 
 Added `evals/evals.json` — the skill's first machine-runnable eval suite

@@ -1,21 +1,22 @@
 ---
 name: run-swarm
-version: 1.4.0
-last-updated: 2026-12-12
+metadata:
+  version: "1.4.1"
+  last-updated: "2026-12-18"
 description: >-
   Launch a read-only multi-agent audit swarm for either WRFCoin repos or
   Tony's personal GitHub projects. Use when the user says "/run-swarm",
   "run the swarm", "audit sweep", "what are we missing", "seed the backlog",
   "launch audit agents", or asks for a collaborative specialist team across
   musical instruments, woodworking, crafts, career highlights, photo/story
-  projects, or maker documentation. Defaults to issue/report generation; do
+  projects, or maker documentation. Defaults to private reports; do
   not edit repos unless the user explicitly asks for an implementation swarm.
 ---
 
 # run-swarm
 
 Run a specialist audit swarm. The default mode is read-only: agents inspect,
-summarize, de-duplicate, and file or draft GitHub issues. They do not modify
+summarize, de-duplicate and draft findings privately. They do not modify
 files, open PRs, or merge.
 
 ## Dependency-ordered audit batches
@@ -62,9 +63,7 @@ Use the original WRFCoin codebase lenses:
 
 ## Launch Contract
 
-When `multi_agent = true` is available, spawn the agents in one round so they
-run concurrently. If external subagents are not available, dispatch the same
-lenses into tmux panes or run them serially and say so.
+Use agents only under the current session's delegation instructions. Otherwise perform the checks serially. For WRFCoin use the named active repositories, one private report and no tmux dispatch. A separate user authorization is required for public actions.
 
 Every agent receives this contract:
 
@@ -116,6 +115,8 @@ Also include skill-owner counts and queue counts so a sprint manager can size
 lanes without re-parsing prose.
 
 ## Issue Filing Mode
+
+Only enter this mode when the user explicitly authorized filing. Draft reports stay private. Keep security findings, private plans and owner details out of external messages.
 
 Issue filing is a manager action after the read-only audit pass, not something
 individual audit agents do on their own. Before filing, search existing open

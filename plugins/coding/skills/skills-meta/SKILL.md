@@ -1,7 +1,8 @@
 ---
 name: skills-meta
-version: 1.0.2
-last-updated: 2026-06-19
+metadata:
+  version: "1.0.3"
+  last-updated: "2026-12-18"
 description: >-
   Audit installed skills across Claude, Codex, Gemini, and desktop installs.
   Compare frontmatter to manifest.yaml and report version drift, missing
@@ -39,7 +40,7 @@ frontmatter.
 ## Default behavior
 
 1. Inventory installed skills.
-2. Compare each skill's `version` and `last-updated` frontmatter to
+2. Compare each skill's `metadata.version` and `metadata.last-updated` (or legacy top-level values) to
    `manifest.yaml`.
 3. Report drift, missing metadata, unknown skills, stale installs, and
    manifest-marked deprecated/obsolete cleanup candidates.
@@ -51,6 +52,8 @@ Do not edit installed skills unless the user explicitly asks for a separate
 rewrite task.
 
 ## Scan roots
+
+Use the JSON inventory when checking unversioned entries. Distinguish repository archives and retired folders from runtime discovery. Compare the maintained source with the active install. Ship changes through versioned plugin packages and verify discovery after refresh.
 
 Prefer the bundled helper at `scripts/skills-meta.py` for deterministic scans.
 

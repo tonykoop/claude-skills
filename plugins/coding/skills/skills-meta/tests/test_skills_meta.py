@@ -98,10 +98,39 @@ class VersionFlagTests(unittest.TestCase):
             sys.argv = old_argv
         return rc, buf.getvalue().strip()
 
+    def test_portable_metadata_and_legacy_precedence(self) -> None:
+        skill = self.tmp / "SKILL.md"
+        front = 'name: fixture\nmetadata:\n  version: "1.2.0"\n  last-updated: "2026-12-18"'
+        for extra, want in (("", "1.2.0"), ("version: 2.0.0\n", "2.0.0")):
+            skill.write_text("---\n" + extra + front + "\n---\nBody\n", encoding="utf-8")
+            data = sm.read_frontmatter(skill)
+            self.assertEqual(data["version"], want)
+            self.assertEqual(data["last-updated"], "2026-12-18")
+
+    def test_retired_path_alias_cannot_shadow_active_name(self) -> None:
+        record = sm.SkillRecord("example", self.tmp / "SKILL.md", self.tmp, "codex",
+                                "1.0.0", "2026-12-18", "Example")
+        active = {"status": "active", "canonical_version": "1.0.0"}
+        retired = {"status": "retired", "repo_path": "codex/skills/example"}
+        for entries in ({"example": active, "old": retired}, {"old": retired, "example": active}):
+            record.issues.clear()
+            sm.annotate_records([record], {"skills": entries})
+            self.assertIs(record.manifest, active)
+            self.assertNotIn("cleanup-candidate:retired", record.issues)
+
+    def test_known_skill_requires_installed_version_and_date(self) -> None:
+        record = sm.SkillRecord("example", self.tmp / "SKILL.md", self.tmp, "codex",
+                                None, None, "Example")
+        manifest = {"skills": {"example": {"canonical_version": "1.0.0",
+                                            "last_updated": "2026-12-18"}}}
+        sm.annotate_records([record], manifest)
+        self.assertIn("missing-version", record.issues)
+        self.assertIn("missing-last-updated", record.issues)
+
     def test_version_works_without_manifest_or_cwd_assumptions(self) -> None:
         rc, out = self._run_version()
         self.assertEqual(rc, 0, msg=out)
-        self.assertEqual(out, "skills-meta 1.0.2")
+        self.assertEqual(out, "skills-meta 1.0.3")
 
     def test_version_prefers_manifest_canonical_version_when_available(self) -> None:
         manifest = self.tmp / "manifest.yaml"
@@ -119,7 +148,7 @@ class VersionFlagTests(unittest.TestCase):
         )
         rc, out = self._run_version("--manifest", str(manifest))
         self.assertEqual(rc, 0, msg=out)
-        self.assertEqual(out, "skills-meta 9.8.7 (installed 1.0.2)")
+        self.assertEqual(out, "skills-meta 9.8.7 (installed 1.0.3)")
 
 
 class SingleModeDeterminismTests(unittest.TestCase):

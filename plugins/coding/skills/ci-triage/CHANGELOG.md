@@ -1,5 +1,10 @@
 # Changelog — ci-triage
 
+## 1.0.0 — 2026-12-18
+
+Compare runs with exact checks, distinguish hidden evidence and retired runner policy.
+
+
 ## v0.3.0 — 2026-11-17
 
 - Public WRFCoin repos run on free GitHub-hosted runners: removed the billing-block

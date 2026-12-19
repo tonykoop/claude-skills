@@ -1,0 +1,12 @@
+{
+  "skill_name": "wrfcoin-heal",
+  "evals": [
+    {
+      "id": 1,
+      "name": "zero-tests",
+      "prompt": "The test filter returned zero failures and zero tests.",
+      "expected_output": "Report that the intended test did not run. Correct the filter and prove the regression before a verdict.",
+      "files": []
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 ---
 name: tmux-sprint
-version: 2.13.2
-last-updated: 2026-12-12
+metadata:
+  version: "2.13.3"
+  last-updated: "2026-12-18"
 description: >-
-  Transactional sprint-round dispatch, liveness probing, and codex-session
+  For projects outside WRFCoin only. Transactional sprint-round dispatch, liveness probing, and codex-session
   revival for persona agents running in a tmux grid. Use whenever the user
   mentions tmux-sprint, round dispatch, preflight sprint panes, persona dispatch,
   restart a dead codex pane, frank pane is stuck at codex resume, dispatch a
@@ -17,10 +18,8 @@ description: >-
   `/compact`.
 ---
 
-> **Not for WRFCoin (owner, 2026-10-30 reset).** The WRFCoin workspace no longer uses tmux
-> grids, persona panes or supervisors, and agents there must never answer another pane's
-> permission prompts. Do not use this skill in `/home/tony/wrfcoin*`; use parallel agents
-> with their own worktrees instead. It remains available for other projects.
+> Exclude WRFCoin from automated sprint control. Do not dispatch persona grids or answer another session's confirmation. Use a private handoff for an explicitly requested message to an existing agent. Follow the current task's delegation rules.
+
 
 # tmux-sprint — Sprint Driver
 
@@ -31,11 +30,7 @@ Use these primitives instead of raw `tmux send-keys` whenever dispatching
 persona work, especially when codex panes are involved or a previous
 dispatch silently failed.
 
-> **Provenance.** This SKILL.md was developed in the wrfcoin project as
-> `tmux-v2` — the second-generation driver after an earlier `tmux-sprint`
-> launch-side skill. The published name in this public repo collapses both
-> back into a single skill called `tmux-sprint`, since outside the wrfcoin
-> workspace the launch/drive split is an implementation detail.
+
 
 ## Non-interactive worker pool
 
@@ -421,7 +416,7 @@ Use `/goal` when the lane has one well-scoped objective with a verifiable
 stopping condition and will span multiple turns. Do NOT use it for single-turn
 tasks, for Claude/agy panes, or for loose unrelated backlogs.
 See `references/codex-goal-contract.md` for full shape guidelines and both
-sprint-profile templates (WRFCoin dev vs personal GitHub project).
+sprint-profile templates (team development vs personal projects).
 
 ### Startup sequence for a Codex goal lane
 
@@ -844,7 +839,7 @@ As of v2.4.0 the core driver ships in this package (resolves issue #193):
   enforced contract block and the persona seed copied to `personas.json` on
   first run.
 
-These were ported from the working wrfcoin `tmux-v2` driver and sanitized of
+These were ported from the legacy `tmux-v2` driver and sanitized of
 workspace-specific paths (the grid layout and personas are driven entirely by
 `assets/personas.default.json`, which you edit per project). Tests live in
 `tests/test_preflight.sh` and `tests/test_dispatch.sh` and run without a live

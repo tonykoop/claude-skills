@@ -1,14 +1,14 @@
 ---
 name: sprint-supervisor
-version: 1.11.1
-last-updated: 2026-12-12
-description: Babysit a running multi-pane tmux agent sprint while the user is AFK or asleep. Combines event-driven Claude PermissionRequest, idle, and stop hooks with a mixed-provider tmux watchdog and a ~4 min reconciliation loop; auto-approves only narrow routine prompts, catches composed-but-unsubmitted handoffs, escalates destructive prompts, and produces a morning summary. Use this skill whenever the user says "watch the sprint", "supervise overnight", "I'm going to bed keep the sprint going", "babysit the panes", "keep an eye on twingrid", or invokes "/sprint-supervisor" — even without the word "supervisor". Scales by named scope — one instance handles a twingrid (18 panes), multiple instances divide-and-conquer a triplegrid or quadgrid by scoping each supervisor to a slice of grids coordinated via /tmp lockfile so peers don't double-approve.
+metadata:
+  version: "1.11.2"
+  last-updated: "2026-12-18"
+description: >-
+  Supervise an authorized multi-pane tmux sprint outside WRFCoin. Reconcile worker status, handle idle and stop hooks, surface blocked actions, and prepare an overnight report. Do not use for WRFCoin or a single message to an existing agent.
 ---
 
-> **Not for WRFCoin (owner, 2026-10-30 reset).** The WRFCoin workspace no longer uses tmux
-> grids, persona panes or supervisors, and agents there must never answer another pane's
-> permission prompts. Do not use this skill in `/home/tony/wrfcoin*`; use parallel agents
-> with their own worktrees instead. It remains available for other projects.
+> Exclude WRFCoin from automated sprint control. Do not dispatch persona grids or answer another session's confirmation. Use a private handoff for an explicitly requested message to an existing agent. Follow the current task's delegation rules.
+
 
 # /sprint-supervisor
 
@@ -16,7 +16,7 @@ Watch an already-running tmux sprint and keep it unblocked while the user is awa
 
 This skill is intentionally split from the mechanical watchdog hook. The hook absorbs the routine ~70% of approvals (plain edit prompts) without needing a model in the loop. This skill handles the judgment 30% — command approvals, rate-limit prompts, refusal-list calls, and the morning summary.
 
-> **Project-agnostic core.** This skill is the generic `tmux-agent-supervisor`. All project-specific behavior (refusal-list paths, approval-rubric entries, repo groupings, host names, citation format) lives in a config file — see the **Configuration** section. A worked configuration for one real project ("wrfcoin") ships as the commented example block in `references/supervisor-config.example.yaml`; treat it as illustrative, not as a default.
+> **Project-agnostic core.** This skill is the generic `tmux-agent-supervisor`. All project-specific behavior (refusal-list paths, approval-rubric entries, repo groupings, host names, citation format) lives in a config file — see the **Configuration** section. Use a project-specific configuration and check it against current instructions.
 
 `tmux-boss` was consolidated here. Its portable approval rubric and operation
 model now live in `references/`; use them when adapting this supervisor to a
@@ -38,7 +38,7 @@ The refusal list, the approval rubric, and the project-specific labels (repo gro
 
 If only the example is found, run with the **generic defaults** from it (conservative refusal list, provider-agnostic rubric, placeholder labels) and mention once that the user can copy the example to `~/.claude/sprint-supervisor-config.yaml` and customize it.
 
-**What the config controls** (see `references/supervisor-config.example.yaml` for the full schema and a commented wrfcoin-flavored example):
+**What the config controls** (see `references/supervisor-config.example.yaml` for the schema):
 
 - `workspace_dir` / `worktrees_dir` — the roots the refusal list treats as "safe to operate within". Anything destructive *outside* these escalates.
 - `refusal_list` — patterns that must never be auto-approved (data wipes, force-push to protected branches, secret exfiltration, permission-policy broadening, etc.). Generic defaults are provided; projects extend with their own protected hosts/paths.
@@ -410,39 +410,9 @@ The auto-mode classifier independently blocks a few write classes regardless of 
 7. **Confirm a swept branch's diff actually touches the files/paths the task targeted** before merging — skill-equipped codex panes drift from narrow specs into generic packet work that touches none of the intended files. `gh pr diff <n> --name-only` (or `git diff --name-only`) and eyeball that the intended paths are present.
 8. **Admin-enforced branch protection cannot be force-merged and shouldn't be.** With `enforce_admins=true` + required status checks, a failing required check (e.g. `oracle-selftest`) means not-ready — leave it for a `gh-fix-ci` pass rather than admin-overriding it.
 
-## GitHub access — route writes across app-scoped MCP rate buckets
+## GitHub access
 
-The supervisor's merge / comment / close / issue-file throughput is capped by GitHub's
-**secondary content-creation limit (~500/hr) — which is per ACCOUNT, not per token.** A
-shared PAT on `tonykoop` means every agent + the supervisor share one bucket; past
-~10 panes it throttles (the cause of the merged-but-open re-drain churn). Org-owned
-**GitHub Apps** are distinct actors with their **own** ~500/hr buckets, and they're wired
-into the GitHub MCP so the supervisor can spread writes across them.
-
-**Buckets (user-scope MCP servers, 2026-06-21):**
-- `github` — PAT → **tonykoop** personal repos (HWE-Pipeline, claude-skills, offtheshelf, etc.)
-- `gh-sp-claude2` (app 4087430), `gh-sp-codex2` (app 4087412) → **StudioPipeline** org
-- `gh-wrf-claude` (app 4087363), `gh-wrf-codex` (app 4087389) → **wrfcoin** org
-
-**Routing rule:** send each GitHub write to the bucket that owns the repo's org — tonykoop →
-`github`; StudioPipeline repos → a `gh-sp-*`; wrfcoin repos → a `gh-wrf-*`. During
-high-throughput fan-out, **alternate an org's two app buckets** (round-robin) to roughly
-double that org's secondary budget. Treat buckets as a fungible pool, not per-model (the
-claude/codex labels are cosmetic).
-
-**Token-expiry caveat (the one operational gotcha):** each app bucket mints a **1-hour**
-installation token *at MCP-server launch* (wrapper `~/sp-spark/gh-app-mcp.sh <app_id> <pem>
-<org>` → `gh_app.py token`). On a marathon running **>1h**, the token expires and that
-app's MCP calls start failing with **401/403** while the PAT `github` keeps working.
-**Detect:** app-bucket writes suddenly 401/403 → **restart that MCP server** (or the host)
-to re-mint. Build a periodic MCP restart into long marathons, or fall back to `github` +
-paced `gh` CLI for the rest of the run.
-
-**Fallback / portability:** if the app MCP buckets aren't available (cold host, PEMs not
-present — keys live at `/mnt/c/.../Downloads/<slug>.private-key.pem`), use the PAT `github`
-server or plain `gh`, and pace writes (close merged issues with no comment to dodge the
-write-throttle; list-first, fetch PR comments only for CLEAN/UNSTABLE non-draft). Full
-setup + app→key→org map: see the `github-app-installation-tokens` reference memory.
+Use the authorized identity for the named repository. Honor provider limits and retry headers. Pause on an unresolved permission failure. Never rotate accounts to evade limits or infer permission to post from a review assignment.
 
 ## Manager-acting-on-an-agent's-behalf safety
 

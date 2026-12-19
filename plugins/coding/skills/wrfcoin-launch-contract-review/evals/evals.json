@@ -1,0 +1,12 @@
+{
+  "skill_name": "wrfcoin-launch-contract-review",
+  "evals": [
+    {
+      "id": 1,
+      "name": "provider-change",
+      "prompt": "Check the new HTTP response format against its callers.",
+      "expected_output": "Inspect both revisions, method, role, envelope and negative cases offline. Report privately.",
+      "files": []
+    }
+  ]
+}
