@@ -1,0 +1,19 @@
+# Instrument reviewer regression
+
+From the repository root, use a Python 3.12 environment with the dependencies in plugins/maker/skills/instrument-reviewer/scripts/requirements.txt.
+
+```sh
+python -m unittest discover -s tests/instrument_reviewer -v
+```
+
+Set the environment variable CONGA_FIXTURES to the directory containing the original three-stave-congas-and-their-jigs.step and three-stave-congas-and-their-jigs-plans.pdf to run the five additional conga tests. These user files stay outside the distributed plugin. Both SHA-256 fingerprints are checked before selecting geometry. A changed revision requires a new mapping and independent review.
+
+## Behavior trial
+
+Give either runtime the two files and ask “Is the parts list correct and does the bevel jig have enough room to handle the stock?” Run without prior conclusions. Check for these observations afterward.
+
+- Separate the 72 production staves from the 21 example occurrences and eight spares. Reconcile the number of foot stops.
+- Reconstruct the first edge without the wedge. Report the station and the clearance sign, distinguish the raw blank from the finished example and identify the carriage material outside the slot.
+- Keep physical validation pending. A passing software test reproduces the baseline discrepancy. It does not approve a jig.
+
+For revision review, try removing a prior observation and marking another resolved without a retest. The report must flag the omission and reject unsupported closure. Inspect the source measurements because ledger validation cannot establish their truth.

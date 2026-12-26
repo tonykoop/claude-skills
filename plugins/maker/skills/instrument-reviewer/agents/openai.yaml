@@ -1,0 +1,4 @@
+interface:
+  display_name: "Instrument Reviewer"
+  short_description: "Check instrument CAD, jigs and plans before the build"
+  default_prompt: "Use $instrument-reviewer to audit my instrument files, measure critical fits and give me a prioritized revision plan."

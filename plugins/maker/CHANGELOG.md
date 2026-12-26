@@ -1,5 +1,11 @@
 # maker plugin — Changelog
 
+## 2.5.0 — 2026-12-26
+
+- Add instrument-reviewer 1.0.0 for independent CAD, shop and acoustic review.
+  Include optional STEP and PDF measurement tools and a revision ledger.
+  Align the Claude and Codex plugin versions for the shared release.
+
 ## 2.4.0 — 2026-12-12
 
 - Route live CAD requests through connector preflight or an explicit VBA fallback while preserving fabrication review.
