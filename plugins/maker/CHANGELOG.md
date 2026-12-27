@@ -1,8 +1,8 @@
 # maker plugin — Changelog
 
-## 2.8.0 — 2026-12-26
+## 2.8.0 — 2026-12-27
 
-- Engineering-analysis 1.1.0 includes an interactive Wolfram study and a portable CSV by default.
+- Engineering-analysis 1.1.0 preserves edited Wolfram studies as new revisions and supports table-only audits.
 
 ## 2.7.0 — 2026-12-26
 

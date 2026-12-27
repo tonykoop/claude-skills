@@ -1,8 +1,8 @@
 # Engineering analysis
 
-## 1.1.0 — 2026-12-26
+## 1.1.0 — 2026-12-27
 
-- Include editable Wolfram notebooks, traceable inputs, CSV arithmetic checks and file digests by default. Support sensitivity studies and supplied measurement or solver series.
+- Save edited Wolfram notebooks as linked revisions. Include notebooks for interactive comparisons and use checked tables for fixed observations, including single results.
 
 ## 1.0.0 — 2026-12-26
 

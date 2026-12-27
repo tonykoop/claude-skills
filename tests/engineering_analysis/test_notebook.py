@@ -1,4 +1,6 @@
 import copy
+from contextlib import redirect_stderr
+import io
 import json
 from pathlib import Path
 import shutil
@@ -18,6 +20,108 @@ class Notebook(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name) / "with spaces" / "study"
+        self.child = self.folder.with_name("revision B")
+
+    def test_save_as_and_verify_lineage(self):
+        nb.build(self.source, self.folder)
+        saved = self.folder.with_name("edited copy.nb")
+        saved.write_bytes((self.folder / "Study.nb").read_bytes() + b"\r\n(* edited *)\r\n")
+        nb.revise(self.folder, self.child, "B", notebook=saved)
+        nb.verify(self.child, parent=self.folder)
+        self.assertEqual((self.child / "Study.nb").read_bytes(), saved.read_bytes())
+        self.assertEqual(nb.parse((self.child / "inputs.json").read_bytes())["revision"], "B")
+        # Another study with the same revision label is not the parent.
+        other = self.folder.with_name("other")
+        source = other.with_suffix(".json")
+        source.write_text(json.dumps(dict(self.data, title="Different study")))
+        nb.build(source, other)
+        with self.assertRaisesRegex(ValueError, "Parent"):
+            nb.verify(self.child, parent=other)
+        (self.child / "Study.nb").write_bytes(b"edited again")
+        with self.assertRaisesRegex(ValueError, "digest"):
+            nb.verify(self.child)
+
+    def test_recover_in_place_save_without_rewriting_original_record(self):
+        nb.build(self.source, self.folder)
+        original = (self.folder / "Study.nb").read_bytes()
+        record = (self.folder / "study-files.json").read_bytes()
+        saved = original.replace(b"Workshop", b"Edited")
+        (self.folder / "Study.nb").write_bytes(saved)
+        warnings = io.StringIO()
+        with redirect_stderr(warnings):
+            nb.revise(self.folder, self.child, "B")
+        self.assertIn("source still fails check", warnings.getvalue())
+        nb.verify(self.child)
+        self.assertEqual((self.child / "Study.nb").read_bytes(), saved)
+        self.assertEqual((self.folder / "Study.nb").read_bytes(), saved)
+        self.assertEqual((self.folder / "study-files.json").read_bytes(), record)
+        with self.assertRaisesRegex(ValueError, "digest"):
+            nb.verify(self.folder)
+        (self.folder / "Study.nb").write_bytes(original)
+        nb.verify(self.child, parent=self.folder)
+
+    def test_revision_with_new_inputs_recalculates(self):
+        nb.build(self.source, self.folder)
+        inputs = self.folder.with_name("edited.json")
+        self.data["cases"][0]["parameters"]["diameter_mm"] = 162
+        inputs.write_text(json.dumps(self.data))
+        nb.revise(self.folder, self.child, "B", inputs=inputs)
+        nb.verify(self.child, self.folder)
+        result = (self.child / "reference.csv").read_bytes()
+        self.assertNotEqual(result, (self.folder / "reference.csv").read_bytes())
+        self.assertEqual(result, nb.reference(self.data))
+
+    def test_no_silent_rebaseline(self):
+        nb.build(self.source, self.folder)
+        for name in ("Study.wl", "inputs.json", "reference.csv"):
+            path = self.folder / name
+            old = path.read_bytes()
+            path.write_bytes(old + b"\n")
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                nb.revise(self.folder, self.child, "B")
+            self.assertFalse(self.child.exists())
+            path.write_bytes(old)
+        (self.folder / "Study.nb").write_bytes(b"")
+        with self.assertRaisesRegex(ValueError, "Empty"):
+            nb.revise(self.folder, self.child, "B")
+        self.assertFalse(self.child.exists())
+
+    def test_revision_requires_distinct_id_and_folder(self):
+        nb.build(self.source, self.folder)
+        for revision in (" ", self.data["revision"], self.data["revision"] + " "):
+            with self.assertRaisesRegex(ValueError, "revision"):
+                nb.revise(self.folder, self.child, revision)
+        for out in (self.folder, self.folder / "nested", self.folder.parent):
+            with self.assertRaisesRegex(ValueError, "new output"):
+                nb.revise(self.folder, out, "B")
+        nb.verify(self.folder)
+
+    def test_single_observation_table_only(self):
+        self.data["cases"] = [dict(id="stress", model="series", basis="synthetic",
+                                   input="load_N", output="stress_MPa", points=[[100, 4.5]])]
+        source = self.folder.with_name("audit.json")
+        source.parent.mkdir()
+        source.write_text(json.dumps(self.data))
+        with self.assertRaisesRegex(ValueError, "table-only"):
+            nb.build(source, self.folder)
+        nb.build(source, self.folder, table_only=True)
+        nb.verify(self.folder)
+        self.assertEqual({p.name for p in self.folder.iterdir()},
+                         {"inputs.json", "reference.csv", "study-files.json", ".gitattributes"})
+        self.assertEqual(len((self.folder / "reference.csv").read_text().splitlines()), 2)
+        (self.folder / "Study.nb").write_bytes(b"stale")
+        with self.assertRaisesRegex(ValueError, "Unexpected"):
+            nb.verify(self.folder)
+
+    def test_table_checks_and_missing_notebook(self):
+        nb.build(self.source, self.folder, table_only=True)
+        (self.folder / "reference.csv").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Reference"):
+            nb.verify(self.folder)
+        nb.build(self.source, self.child)
+        (self.child / "Study.nb").unlink()
+        with self.assertRaisesRegex(ValueError, "Study.nb"):
+            nb.verify(self.child)
 
     def test_movable_and_no_overwrite(self):
         nb.build(self.source, self.folder)

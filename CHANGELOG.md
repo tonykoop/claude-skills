@@ -1,8 +1,10 @@
 # Changelog
 
-## 2026-12-26
+## 2026-12-27
 
-- Maker 2.8.0 adds Wolfram notebooks and reproducible reference tables to engineering-analysis.
+- Maker 2.8.0 adds revision tracking for Wolfram notebooks and reproducible tables for interactive studies and fixed audits.
+
+## 2026-12-26
 
 - Maker 2.7.0 adds instrument-video-curator for technique feeds and shop supplements.
 - Maker 2.6.0 adds engineering-analysis for comparative studies and per-claim evidence grades.
