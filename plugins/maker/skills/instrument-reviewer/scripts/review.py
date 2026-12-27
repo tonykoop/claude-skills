@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import re
 
+from evidence import coverage, verify
+
 SEVERITY = ("blocker", "major", "minor")
 STATUSES = ("open", "needs-test", "disputed", "resolved")
 
@@ -30,6 +32,8 @@ def validate(doc, legacy=False):
         content(src, ["file", "sha256"])
         require(re.fullmatch("[0-9a-fA-F]{64}", src["sha256"]), "Invalid SHA-256")
     require(isinstance(doc.get("findings"), list), "Expected findings list")
+    if "coverage" in doc:
+        coverage(doc)
     index = {}
     for f in doc["findings"]:
         require(isinstance(f, dict), "Bad finding")
@@ -38,6 +42,13 @@ def validate(doc, legacy=False):
         require(re.fullmatch("[A-Za-z0-9_-]+", code) and code not in index,
                 f"Invalid or repeated ID {code}")
         require(f.get("severity") in SEVERITY and f.get("status") in STATUSES, f"Bad rating {code}")
+        if "basis" in f:
+            require(f["basis"] in ("measured", "calculated", "conflict", "unverified", "owner"),
+                    f"Bad evidence basis {code}")
+        if "source_ids" in f:
+            ids = f["source_ids"]
+            require(isinstance(ids, list) and ids and all(isinstance(i, str) and i in doc["sources"] for i in ids),
+                    f"Unknown or empty source_ids for {code}")
         if f["status"] == "resolved":
             content(f, ["retest"])
             if not legacy:
@@ -87,6 +98,8 @@ def assess(doc, history):
                     content(item, ["retest_source"])
                     require(item["retest_source"] in revision["sources"], f"Unknown retest_source for {code}")
                     flags = closure_flags(item, before, revision, previous, code in pending)
+                    if before is None:
+                        flags.append("No open baseline for this ID. Supply its original test.")
                 if code in baseline:
                     first = baseline[code]
                     if SEVERITY.index(item["severity"]) > SEVERITY.index(first["severity"]):
@@ -152,6 +165,10 @@ def report(doc, history):
             lines.extend(["**CLOSURE NEEDS REVIEW**", *flagged[item["id"]], ""])
         lines.extend([f"## {item['id']} · {item['title']}", "",
                       f"**{item['severity'].upper()} · {state}** — {item['location']}", ""])
+        if "basis" in item:
+            lines.extend([f"**Basis**  {item['basis']}", ""])
+        if "source_ids" in item:
+            lines.extend(["**Sources**  " + ", ".join(doc["sources"][k]["file"] for k in item["source_ids"]), ""])
         for label, key in (("Evidence", "evidence"), ("Consequence", "impact"),
                            ("Revision", "action"), ("Acceptance test", "test"), ("Retest", "retest")):
             if item.get(key):
@@ -168,19 +185,67 @@ def render(doc, previous=None):
     return report(doc, [previous] if previous is not None else [])[0]
 
 
+def author_handoff(doc, history):
+    flagged, missing = assess(doc, history)
+    lines = [f"# Revision request · {doc['instrument']} · {doc['revision']}", "",
+             "Return a frozen revision, changed parts, new risks and test evidence by ID.",
+             "The independent reviewer decides closure.", "", doc["next_test"], ""]
+    for code in sorted(missing):
+        lines.extend([f"- {code} · Restore the missing finding and its original test.", ""])
+    for item in sorted(doc["findings"], key=lambda f: SEVERITY.index(f["severity"])):
+        code = item["id"]
+        if item["status"] == "resolved" and code not in flagged:
+            continue
+        original = next((f for d in history for f in d["findings"]
+                         if f["id"] == code and f["status"] != "resolved"), item)
+        lines.extend([f"## {code} · {item['severity']} · {item['title']}", "",
+                      item["location"], "",
+                      "**Status**  " + ("closure needs review" if code in flagged else item["status"]), "",
+                      *flagged.get(code, []), "**Evidence**  " + item["evidence"], "",
+                      "**Requested change**  " + item["action"], "",
+                      "**Acceptance**  " + original["test"], ""])
+    return "\n".join(lines)
+
+
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, epilog="Use new output paths. Existing files are never overwritten.")
     p.add_argument("ledger", type=Path)
     p.add_argument("--previous", type=Path, action="append", default=[], help="Repeat oldest first")
     p.add_argument("--strict", action="store_true", help="Exit 3 on suspect closures or omitted IDs")
+    p.add_argument("--root", type=Path, help="Rehash all current ledger sources under this directory")
+    p.add_argument("--verified", action="store_true",
+                   help="Require --root, basis and source_ids on every finding and enforce strict history")
+    p.add_argument("--coverage-out", type=Path)
+    p.add_argument("--author-out", type=Path)
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     try:
         history = [json.loads(path.read_text(encoding="utf-8-sig")) for path in args.previous]
-        result, pending = report(json.loads(args.ledger.read_text(encoding="utf-8-sig")), history)
-        with args.out.open("x", encoding="utf-8") as stream:
-            stream.write(result)
-        if args.strict and pending:
+        doc = json.loads(args.ledger.read_text(encoding="utf-8-sig"))
+        result, pending = report(doc, history)
+        if args.verified:
+            require(args.root, "--verified requires --root")
+            for item in doc["findings"]:
+                require("basis" in item and "source_ids" in item,
+                        f"Missing basis or source_ids for {item['id']}")
+                if item["status"] == "resolved":
+                    require(item["retest_source"] in item["source_ids"],
+                            f"Retest source missing from source_ids for {item['id']}")
+        if args.root:
+            verify(args.root, doc["sources"])
+        outputs = [(args.out, result)]
+        if args.coverage_out:
+            require("coverage" in doc, "Missing coverage")
+            outputs.append((args.coverage_out, coverage(doc)))
+        if args.author_out:
+            outputs.append((args.author_out, author_handoff(doc, history)))
+        require(len({path.resolve() for path, _ in outputs}) == len(outputs), "Repeated output path")
+        for path, _ in outputs:
+            require(not path.exists() and path.parent.is_dir(), f"Unavailable output path {path}")
+        for path, text in outputs:
+            with path.open("x", encoding="utf-8") as stream:
+                stream.write(text)
+        if (args.strict or args.verified) and pending:
             raise SystemExit(3)
     except (ValueError, OSError) as exc:
         p.error(str(exc))

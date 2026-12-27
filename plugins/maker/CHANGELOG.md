@@ -1,5 +1,9 @@
 # maker plugin — Changelog
 
+## 2.7.0 — 2026-12-27
+
+- Upgrade instrument-reviewer to 1.1.0 with operation checks, source verification and family reports.
+
 ## 2.6.0 — 2026-12-26
 
 - Add engineering-analysis 1.0.0 for study design, material comparisons and simulation evidence audits.

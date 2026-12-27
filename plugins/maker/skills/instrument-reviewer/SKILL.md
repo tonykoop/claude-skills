@@ -1,8 +1,8 @@
 ---
 name: instrument-reviewer
 metadata:
-  version: "1.0.0"
-  last-updated: "2026-12-26"
+  version: "1.1.0"
+  last-updated: "2026-12-27"
 description: Independently review an existing musical instrument design, STEP assembly, jig, BOM or build guide for manufacturability, acoustic assumptions, fit, missing evidence and revision regressions. Use for pre-build audits, checking generated plans or deciding what is ready to publish. For new designs or routine packet generation use instrument-maker.
 ---
 
@@ -17,6 +17,12 @@ Work as a second reader for the builder. Start with the operation most likely to
 3. Reconstruct how the builder gets from stock to a playable instrument. Work through [shop and instrument checks](references/checks.md) selectively. For each critical interface, compare the plan, geometry and achievable tolerance. Test a plausible alternative explanation before calling a discrepancy a defect.
 4. Review independently before looking at prior findings where practical. On a revision, compare with the previous ledger and repeat checks on changed sources, coupled parts and other sizes. Keep stable finding IDs. Close only against the original acceptance test with a result, method and traceable evidence for this revision. Keep unsupported or flagged closures pending verification. A missing observation remains unverified.
 5. Give the builder a prioritized decision, the strongest evidence, a practical correction and the smallest useful next test. For a full audit, provide a reusable findings ledger and human-readable review using [the report format](references/report.md). For a narrow question, respond directly with the relevant evidence and limitations.
+
+## Measurement and verification
+
+For family, jig, machining, simulation or revision work, use [repeatable checks](references/verification.md). Follow the actual sequence and compare moving parts in shared coordinates. Check unloaded and loaded contact separately. Reconstruct loads before reading solver claims. Treat nominal fit, sampled poses, calculation and physical tests as distinct evidence.
+
+For full audits give each finding an evidence basis and source IDs. Inventory sizes and tooling before measuring. On families, trace the highest-risk size end to end, check non-scaling features on the others, and record coverage of each claimed jig/size combination, including omissions. Use the coverage and author outputs in [report format](references/report.md). Honor a supplied reporting contract. Rehash current files before handoff. Keep initial findings independent of earlier conclusions where feasible.
 
 ## Evidence boundaries
 
