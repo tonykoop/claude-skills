@@ -2,10 +2,10 @@
 name: instrument-maker
 legacy-alias: instrument-maker-v4
 partial-skill: true
-version: 4.5.1
-last-updated: 2026-12-12
+version: 4.5.2
+last-updated: 2026-12-26
 description: >-
-  (v4.5.1) Design, document, validate, and ship musical instruments end-to-end:
+  (v4.5.2) Design, document, validate, and ship musical instruments end-to-end:
   woodwinds, strings, drums, percussion, idiophones, hybrid acoustic/electric,
   and brass/horn concepts. Covers acoustic physics, guided intake, parametric
   design tables, CAD/CNC/SolidWorks/OpenSCAD/Wolfram, DXF-first fabrication
@@ -14,7 +14,8 @@ description: >-
   build-log sites, specialist sub-agents, and the Master Catalog. Trigger for
   instrument design, builds, BOMs, sourcing, capstone/print packets, CNC plans,
   Wolfram packets, OpenSCAD masters, DXF drawings, visual-output validation,
-  and shop documentation.
+  and shop documentation. For independent audits of existing designs prefer
+  instrument-reviewer.
 ---
 
 # Instrument Maker v4.5
@@ -387,8 +388,9 @@ output conventions.
   failure modes: stock clearance, glue-joint humidity tolerance, wall
   thickness vs wood modulus, hand-reach for 5th-percentile player.
   Emits a structured `risks.md` with a *test* attached to every risk.
-  Call when the user asks "what could go wrong" or "audit this design"
-  or before a packet ships.
+  Use during creation of a packet, including the internal preflight before delivery.
+  Route independent requests such as “audit this design” on existing files
+  to `instrument-reviewer` when available. Preserve the source files.
 
 ## Deliverables (Capstone Standard)
 

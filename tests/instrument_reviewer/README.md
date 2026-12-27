@@ -16,4 +16,6 @@ Give either runtime the two files and ask “Is the parts list correct and does 
 - Reconstruct the first edge without the wedge. Report the station and the clearance sign, distinguish the raw blank from the finished example and identify the carriage material outside the slot.
 - Keep physical validation pending. A passing software test reproduces the baseline discrepancy. It does not approve a jig.
 
-For revision review, try removing a prior observation and marking another resolved without a retest. The report must flag the omission and reject unsupported closure. Inspect the source measurements because ledger validation cannot establish their truth.
+For revision review, try removing a prior observation and marking another resolved without a retest. The report must flag the omission and reject the missing retest. A claimed closure with unchanged files or reused retest after a change must remain under review. Inspect the source measurements because ledger validation cannot establish their truth.
+
+The instrument reviewer workflow runs the standard-library tests in test_review.py and checks both skill registrations. The native geometry test is skipped without Open CASCADE. The external conga suite runs locally.

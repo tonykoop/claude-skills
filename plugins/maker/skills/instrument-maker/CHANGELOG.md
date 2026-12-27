@@ -1,5 +1,9 @@
 # Changelog — instrument-maker
 
+## v4.5.2 — 2026-12-26
+
+- Route independent audits of existing designs to instrument-reviewer and keep internal risk checks in the packet creation workflow.
+
 ## v4.5.1 — 2026-12-12
 
 - Preserve the legacy alias, partial-skill flag and Codex interface metadata. Synchronize the skill-local manifest.

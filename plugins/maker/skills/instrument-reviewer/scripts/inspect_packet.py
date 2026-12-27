@@ -30,19 +30,29 @@ def inspect_step(path, pairs=(), sections=()):
     data = dict(occurrences=len(rows), invalid=[r["id"] for r in rows if not r["valid"]],
                 no_solids=[r["id"] for r in rows if not r["solids"]],
                 products=dict(Counter(r["product"] for r in rows)),
-                parts=rows, pairs=[], sections=[])
-    for a, b in pairs:
-        if a == b or a not in shapes or b not in shapes:
-            raise ValueError(f"Expected two distinct occurrence IDs, got {a}, {b}")
-        if a in data["invalid"] or b in data["invalid"]:
-            raise ValueError("Repair or independently inspect invalid shapes before measuring fit")
-        data["pairs"].append(dict(ids=[a, b], **pair(shapes[a], shapes[b])))
-    for key, axis, raw in sections:
-        offset = float(raw)
-        if key not in shapes or axis not in ("x", "y", "z") or not math.isfinite(offset):
-            raise ValueError(f"Bad section request {key} {axis} {raw}")
-        cut = section(shapes[key], axis, offset)
-        data["sections"].append(dict(id=key, axis=axis, offset_mm=offset, bounds_mm=bounds(cut)))
+                parts=rows, pairs=[], sections=[], errors={})
+    for i, (a, b) in enumerate(pairs, 1):
+        try:
+            if a == b or a not in shapes or b not in shapes:
+                raise ValueError("Expected two distinct occurrence IDs")
+            if a in data["invalid"] or b in data["invalid"]:
+                raise ValueError("Repair or independently inspect invalid shapes before measuring fit")
+            result = dict(ids=[a, b], **pair(shapes[a], shapes[b]))
+            json.dumps(result, allow_nan=False)
+            data["pairs"].append(result)
+        except Exception as exc:
+            data["errors"][f"pair[{i}]"] = f"{a} {b} — {type(exc).__name__}: {exc}"
+    for i, (key, axis, raw) in enumerate(sections, 1):
+        try:
+            offset = float(raw)
+            if key not in shapes or axis not in ("x", "y", "z") or not math.isfinite(offset):
+                raise ValueError("Expected an occurrence ID, x/y/z and a finite offset in mm")
+            cut = section(shapes[key], axis, offset)
+            result = dict(id=key, axis=axis, offset_mm=offset, bounds_mm=bounds(cut))
+            json.dumps(result, allow_nan=False)
+            data["sections"].append(result)
+        except Exception as exc:
+            data["errors"][f"section[{i}]"] = f"{key} {axis} {raw} — {type(exc).__name__}: {exc}"
     return data
 
 
@@ -70,6 +80,7 @@ def main():
                                  [i for i, page in enumerate(pages, 1) if not page.strip()]}
             else:
                 report["step"] = inspect_step(path, args.pair, args.section)
+                report["errors"].update(report["step"].pop("errors"))
         except Exception as exc:
             report["errors"][kind] = f"{type(exc).__name__}: {exc}"
     payload = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)

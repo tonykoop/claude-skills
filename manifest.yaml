@@ -377,10 +377,10 @@ skills:
       inspection, revision comparisons and external conga regression tests.
 
   instrument-maker:
-    canonical_version: 4.5.1
+    canonical_version: 4.5.2
     runtime: shared
     repo_path: plugins/maker/skills/instrument-maker
-    last_updated: 2026-12-12
+    last_updated: 2026-12-26
     status: active
     notes: |
       Official public invocation and repo path are now instrument-maker. The

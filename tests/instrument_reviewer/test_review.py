@@ -1,14 +1,18 @@
 import copy
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "plugins/maker/skills/instrument-reviewer/scripts"
 sys.path.insert(0, str(SCRIPTS))
+import inspect_packet
 from review import render, validate
 
 
@@ -42,6 +46,54 @@ class ReviewTests(unittest.TestCase):
         self.doc["findings"] *= 2
         with self.assertRaisesRegex(ValueError, "repeated"):
             validate(self.doc)
+
+    def test_downgraded_blocker_on_renamed_but_unchanged_sources(self):
+        self.doc["findings"][0]["severity"] = "blocker"
+        after = copy.deepcopy(self.doc)
+        after["sources"] = {"drawing": {"file": "renamed.txt", "sha256": "A" * 64}}
+        after["findings"][0].update(status="resolved", severity="minor", retest="trust me")
+        report = render(after, self.doc)
+        self.assertIn("Closure without new source content", report)
+        self.assertIn("original blocker criteria", report)
+        self.assertNotIn("MINOR · resolved", report)
+
+    def test_reused_retest_after_changed_sources(self):
+        self.doc["findings"][0].update(status="resolved", retest="Measured 120 mm")
+        after = copy.deepcopy(self.doc)
+        after["sources"]["plan"]["sha256"] = "b" * 64
+        after["findings"][0]["retest"] = "  measured   120 MM  "
+        self.assertIn("Retest reused", render(after, self.doc))
+        after["findings"][0]["retest"] = "Measured 125 mm, drawing B section 2"
+        self.assertNotIn("CLOSURE NEEDS REVIEW", render(after, self.doc))
+
+    def test_new_measurement_can_resolve_unchanged_geometry(self):
+        after = copy.deepcopy(self.doc)
+        after["sources"]["bench"] = {"file": "measurements.csv", "sha256": "b" * 64}
+        after["findings"][0].update(status="resolved", retest="Measured 120 mm, bench row 3")
+        self.assertNotIn("CLOSURE NEEDS REVIEW", render(after, self.doc))
+        self.assertNotIn("CLOSURE NEEDS REVIEW", render(after, copy.deepcopy(after)))
+
+    def test_partial_inventory_cli_without_ocp(self):
+        geometry = Mock()
+        rows = [dict(id=k, valid=True, solids=1, product="bar") for k in ("A", "B")]
+        geometry.inventory.return_value = rows, {"A": 1, "B": 2}
+        geometry.pair.side_effect = [RuntimeError("Boolean failed"), dict(gap_mm=2, common_mm3=0)]
+        geometry.bounds.return_value = [0, 0, 0, 1, 1, 0]
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "partial.json"
+            argv = ["inspect_packet", "--step", __file__, "--out", str(output),
+                    "--pair", "A", "typo", "--pair", "A", "B", "--pair", "A", "B",
+                    "--section", "A", "z", "nan", "--section", "A", "z", "0"]
+            with patch.dict(sys.modules, geometry=geometry), patch.object(sys, "argv", argv):
+                with redirect_stderr(StringIO()), redirect_stdout(StringIO()):
+                    self.assertEqual(inspect_packet.main(), 1)
+            result = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(set(result["errors"]), {"pair[1]", "pair[2]", "section[1]"})
+            self.assertIn("typo", result["errors"]["pair[1]"])
+            self.assertIn("Boolean failed", result["errors"]["pair[2]"])
+            self.assertEqual(result["step"]["parts"], rows)
+            self.assertEqual(result["step"]["pairs"][0]["gap_mm"], 2)
+            self.assertEqual(result["step"]["sections"][0]["offset_mm"], 0)
 
     def test_missing_input_and_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:

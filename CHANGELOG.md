@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26
+
+- Maker 2.5.0 adds instrument-reviewer 1.0.0 for CAD and plan reviews in
+  Claude and Codex. Instrument-maker 4.5.2 delegates independent audits of
+  existing designs while retaining its own packet preflight.
+
 ## 2026-05-25
 
 - Added `file-a-patent` (v0.1.0) to the Maker plugin at

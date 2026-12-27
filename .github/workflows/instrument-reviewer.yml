@@ -1,0 +1,29 @@
+name: Instrument reviewer
+
+on:
+  pull_request:
+    paths:
+      - 'plugins/maker/skills/instrument-reviewer/**'
+      - 'plugins/maker/skills/instrument-maker/SKILL.md'
+      - 'plugins/maker/skills/instrument-maker/manifest.yaml'
+      - 'tests/instrument_reviewer/**'
+      - '.github/workflows/instrument-reviewer.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check reviewer and author registration
+        run: |
+          for skill in instrument-reviewer instrument-maker; do
+            python3 -B -S plugins/coding/skills/skills-meta/scripts/skills-meta.py --mode single --skill "$skill" --root plugins/maker/skills --manifest manifest.yaml --strict
+          done
+      - name: Test revision tracking and partial inspection without native dependencies
+        run: python3 -B -S -m unittest discover -s tests/instrument_reviewer -p 'test_review.py' -v

@@ -44,12 +44,34 @@ def validate(doc):
     return index
 
 
+def fingerprints(doc):
+    # Renaming a file or relabelling a source does not change the evidence.
+    return {src["sha256"].lower() for src in doc["sources"].values()}
+
+
+def closure_flags(item, before, sources, prior_sources):
+    if item["status"] != "resolved":
+        return []
+    flags = []
+    if not before or before["status"] != "resolved":
+        if not sources - prior_sources:
+            flags.append("Closure without new source content. Verify independent retest evidence.")
+        if before and SEVERITY.index(item["severity"]) > SEVERITY.index(before["severity"]):
+            flags.append(f"Severity lowered at closure. Check the original {before['severity']} criteria.")
+    if before and sources != prior_sources and before.get("retest"):
+        normalize = lambda s: " ".join(s.casefold().split())
+        if normalize(before["retest"]) == normalize(item["retest"]):
+            flags.append("Retest reused after source changes. Repeat the check on this revision.")
+    return flags
+
+
 def render(doc, previous=None):
     current = validate(doc)
     old = validate(previous) if previous is not None else {}
     if previous is not None:
         require(previous["instrument"] == doc["instrument"], "Different instrument identifiers")
     missing = sorted(old.keys() - current.keys())
+    flagged = {}
     lines = [f"# {doc['instrument']} · {doc['revision']}", "",
              f"**Evidence level {doc['maturity']}**", "", doc["scope"], "",
              "## Limits", "", doc["limitations"], ""]
@@ -58,7 +80,8 @@ def render(doc, previous=None):
     lines.extend(["## Next test", "", doc["next_test"], ""])
     if previous is not None:
         lines.extend([f"## Changes since {previous['revision']}", ""])
-        if previous["sources"] == doc["sources"]:
+        sources, prior_sources = fingerprints(doc), fingerprints(previous)
+        if sources == prior_sources:
             lines.extend(["Source fingerprints unchanged.", ""])
         for code in missing:
             lines.append(f"- {code} · Unverified this round. Previously {old[code]['status']} — {old[code]['title']}")
@@ -72,14 +95,25 @@ def render(doc, previous=None):
                     change += f". Previous evidence — {before['evidence']}"
             else:
                 change = "New finding"
+            flags = closure_flags(item, old.get(code), sources, prior_sources)
+            if flags:
+                flagged[code] = flags
+                change += " · **CLOSURE NEEDS REVIEW**"
             lines.append(f"- {code} · {change}")
+            for flag in flags:
+                lines.append(f"  - {flag}")
         lines.append("")
     if not current:
         lines.extend(["No findings recorded in this scope. This does not certify the design.", ""])
-    order = lambda f: (f["status"] == "resolved", SEVERITY.index(f["severity"]), f["id"])
+    def order(f):
+        if f["id"] in flagged:
+            return (False, -1, f["id"])
+        return (f["status"] == "resolved", SEVERITY.index(f["severity"]), f["id"])
+
     for item in sorted(current.values(), key=order):
+        state = "closure needs review" if item["id"] in flagged else item["status"]
         lines.extend([f"## {item['id']} · {item['title']}", "",
-                      f"**{item['severity'].upper()} · {item['status']}** — {item['location']}", ""])
+                      f"**{item['severity'].upper()} · {state}** — {item['location']}", ""])
         for label, key in (("Evidence", "evidence"), ("Consequence", "impact"),
                            ("Revision", "action"), ("Acceptance test", "test"), ("Retest", "retest")):
             if item.get(key):

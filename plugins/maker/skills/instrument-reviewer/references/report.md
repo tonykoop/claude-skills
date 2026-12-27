@@ -34,4 +34,6 @@ python scripts/review.py review.json --out review.md
 python scripts/review.py revision.json --previous review.json --out changes.md
 ```
 
-The helper checks structure and highlights changed, reopened and missing items. It does not verify the truth of a finding. Keep old values alongside new ones, distinguish a corrected drawing from a tested build and preserve counterevidence.
+Use --previous for revision checks. The report flags a new closure without any new source content, a severity downgrade at closure, and reused retest text after a fingerprint change. Renaming an input does not count as new content. A flag keeps the closure under review without rewriting the ledger. A zero exit code means the report was written.
+
+Check the original acceptance criteria against evidence for the affected part. Include a new measurement record in sources if the CAD stayed unchanged. Verify the relevant source actually changed and inspect the cited retest. Adding an unrelated file or rewording old text cannot establish a fix. Record unsupported closures as open or needs-test before handing the ledger forward.
