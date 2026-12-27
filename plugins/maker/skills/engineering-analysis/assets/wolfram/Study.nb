@@ -1,0 +1,15 @@
+Notebook[{
+Cell["Workshop engineering study", "Title"],
+Cell["Read the model and data before evaluating these cells in order. Work on a copy of the entire study folder. After saving, use notebook.py revise to capture the edits in a new folder. Re-evaluate there to refresh saved results.", "Text"],
+Cell["1   Load the local model", "Section"],
+Cell[BoxData[RowBox[{"Get","[","FileNameJoin","[","{","NotebookDirectory","[","]",",","\"Study.wl\"","}","]","]"}]], "Input"],
+Cell[BoxData[RowBox[{"study","=","Import","[","FileNameJoin","[","{","NotebookDirectory","[","]",",","\"inputs.json\"","}","]",",","\"RawJSON\"","]",";"}]], "Input"],
+Cell[BoxData[RowBox[{"Column","[","{","study","[","\"title\"","]",",","study","[","\"revision\"","]",",","study","[","\"question\"","]",",","study","[","\"limits\"","]","}","]"}]], "Input"],
+Cell["2   Explore a case", "Section"],
+Cell["Move the slider across the specified range. For observations, it selects a recorded row. The midpoint need not equal the nominal input.", "Text"],
+Cell[BoxData[RowBox[{"StudyPanel","[","study","]"}]], "Input"],
+Cell["3   Check the reference", "Section"],
+Cell["Compare case ID, method, axes, units and numbers with the portable CSV. An imported observation is only a transcription check. No physical verification is implied.", "Text"],
+Cell[BoxData[RowBox[{"StudyCheck","[","study",",","Import","[","FileNameJoin","[","{","NotebookDirectory","[","]",",","\"reference.csv\"","}","]",",","\"CSV\"","]","]"}]], "Input"],
+Cell[BoxData[RowBox[{"Grid","[","Prepend","[","StudyRows","[","study","]",",","{","\"Case\"",",","\"Model\"",",","\"Input\"",",","\"x\"",",","\"Output\"",",","\"y\"","}","]",",","Frame","->","All","]"}]], "Input"]
+}, WindowTitle -> "Workshop engineering study", StyleDefinitions -> "Default.nb"]

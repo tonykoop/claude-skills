@@ -1,4 +1,4 @@
 interface:
   display_name: "Engineering Analysis"
-  short_description: "Compare materials and audit simulation evidence"
-  default_prompt: "Use $engineering-analysis to compare design alternatives and grade the evidence behind each claim."
+  short_description: "Compare designs with Wolfram notebooks and graded evidence"
+  default_prompt: "Use $engineering-analysis to compare alternatives, grade each claim and include a Wolfram notebook when there's a useful adjustment to explore."

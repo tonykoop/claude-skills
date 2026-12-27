@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27
+
+- Maker 2.8.0 adds revision tracking for Wolfram notebooks and reproducible tables for interactive studies and fixed audits.
+
 ## 2026-12-26
 
 - Maker 2.7.0 adds instrument-video-curator for technique feeds and shop supplements.

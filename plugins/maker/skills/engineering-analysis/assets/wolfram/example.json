@@ -1,0 +1,60 @@
+{
+  "title": "Two ideal drumheads | synthetic exercise",
+  "revision": "DEMO-ONLY",
+  "question": "How does free diameter affect two head modes if areal density and tension stay fixed?",
+  "limits": "No CAD, shell, bridge, air coupling or measured pitch. These inputs do not specify a build or a tuning load.",
+  "cases": [
+    {
+      "id": "small_head01",
+      "model": "head01",
+      "basis": "Synthetic clamped membrane example. All values are hypothetical. No measured bongo or hardware data.",
+      "parameters": {
+        "diameter_mm": 160,
+        "tension_N_m": 1000,
+        "density_kg_m2": 0.5
+      },
+      "vary": "diameter_mm",
+      "low": 155,
+      "high": 165
+    },
+    {
+      "id": "small_head11",
+      "model": "head11",
+      "basis": "Synthetic clamped membrane example. All values are hypothetical. No measured bongo or hardware data.",
+      "parameters": {
+        "diameter_mm": 160,
+        "tension_N_m": 1000,
+        "density_kg_m2": 0.5
+      },
+      "vary": "diameter_mm",
+      "low": 155,
+      "high": 165
+    },
+    {
+      "id": "large_head01",
+      "model": "head01",
+      "basis": "Synthetic clamped membrane example. All values are hypothetical. No measured bongo or hardware data.",
+      "parameters": {
+        "diameter_mm": 200,
+        "tension_N_m": 1000,
+        "density_kg_m2": 0.5
+      },
+      "vary": "diameter_mm",
+      "low": 195,
+      "high": 205
+    },
+    {
+      "id": "large_head11",
+      "model": "head11",
+      "basis": "Synthetic clamped membrane example. All values are hypothetical. No measured bongo or hardware data.",
+      "parameters": {
+        "diameter_mm": 200,
+        "tension_N_m": 1000,
+        "density_kg_m2": 0.5
+      },
+      "vary": "diameter_mm",
+      "low": 195,
+      "high": 205
+    }
+  ]
+}
