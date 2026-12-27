@@ -376,13 +376,13 @@ skills:
       Discover and curate instrument-making videos and printable technique links.
 
   engineering-analysis:
-    canonical_version: 1.0.0
+    canonical_version: 1.1.0
     runtime: shared
     repo_path: plugins/maker/skills/engineering-analysis
     last_updated: 2026-12-26
     status: active
     notes: >-
-      Comparative studies and simulation evidence review for Claude and Codex.
+      Comparative studies, portable Wolfram notebooks and simulation evidence review for Claude and Codex.
 
   instrument-reviewer:
     canonical_version: 1.0.0

@@ -1,5 +1,9 @@
 # maker plugin — Changelog
 
+## 2.8.0 — 2026-12-26
+
+- Engineering-analysis 1.1.0 includes an interactive Wolfram study and a portable CSV by default.
+
 ## 2.7.0 — 2026-12-26
 
 - Add instrument-video-curator 1.0.0 and route optional shop video discovery from instrument-maker 4.5.3.

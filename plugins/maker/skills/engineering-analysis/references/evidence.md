@@ -23,6 +23,8 @@ For a potential E3 replay use file roles "solver input" and "result". Include a 
 
 ## Mechanical replay
 
+Attach [the study notebook](notebooks.md) to the case directory. Record model outputs, imported observations and actual solver results separately. A matching notebook table only checks the data or equations represented in that notebook.
+
 Recover the actual load vector from distributed loads and verify sign, frame, reaction balance, moments, units, symmetry fraction, restraints and preload. Check material direction, contact opening, friction and joint stiffness. Compare at least three mesh levels where possible, including quality, element order and a fixed physical probe. Compare the same stress convention and averaging. Report reaction, displacement, stress and failure mechanism separately. A rising peak at a sharp corner stays unresolved even when remote motion settles. Request physical radius, weld details, an applicable evaluation method or appropriate tests.
 
 ## Flow and acoustics
