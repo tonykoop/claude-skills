@@ -2,10 +2,10 @@
 name: instrument-maker
 legacy-alias: instrument-maker-v4
 partial-skill: true
-version: 4.5.2
+version: 4.5.3
 last-updated: 2026-12-26
 description: >-
-  (v4.5.2) Design, document, validate, and ship musical instruments end-to-end:
+  (v4.5.3) Design, document, validate, and ship musical instruments end-to-end:
   woodwinds, strings, drums, percussion, idiophones, hybrid acoustic/electric,
   and brass/horn concepts. Covers acoustic physics, guided intake, parametric
   design tables, CAD/CNC/SolidWorks/OpenSCAD/Wolfram, DXF-first fabrication
@@ -391,6 +391,10 @@ output conventions.
   Use during creation of a packet, including the internal preflight before delivery.
   Route independent requests such as “audit this design” on existing files
   to `instrument-reviewer` when available. Preserve the source files.
+
+## Optional maker demonstrations
+
+For requests to find workshop videos, refresh a technique feed or add examples to a shop packet, use `instrument-video-curator` when available. Map links to operations and variants. Include creator credit, the relevant observation and the review status. Keep written instructions usable offline. Video listings cannot validate a design.
 
 ## Deliverables (Capstone Standard)
 

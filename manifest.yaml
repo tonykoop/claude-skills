@@ -366,6 +366,15 @@ skills:
       v1.4.0 adds two-path SolidWorks live-CAD routing through hwe-solidworks
       MCP or in-process VBA-editor computer control with live-kernel evidence.
 
+  instrument-video-curator:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/maker/skills/instrument-video-curator
+    last_updated: 2026-12-26
+    status: active
+    notes: >-
+      Discover and curate instrument-making videos and printable technique links.
+
   engineering-analysis:
     canonical_version: 1.0.0
     runtime: shared
@@ -386,7 +395,7 @@ skills:
       inspection, revision comparisons and external conga regression tests.
 
   instrument-maker:
-    canonical_version: 4.5.2
+    canonical_version: 4.5.3
     runtime: shared
     repo_path: plugins/maker/skills/instrument-maker
     last_updated: 2026-12-26
