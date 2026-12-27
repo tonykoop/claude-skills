@@ -1,7 +1,7 @@
 {
   "name": "maker",
-  "version": "2.6.0",
-  "description": "Tony Koop's maker portfolio: instrument design and independent build review, comparative engineering and simulation evidence, fabrication (CNC, laser, sheet-metal), live Fusion/SolidWorks CAD workflows, shop-floor planning, wildlife habitat, reverse engineering, sheet music, private invention packet prep, plus personal-practice skills for yoga sequencing, playlist building, idea capture, and energy-aware planning.",
+  "version": "2.7.0",
+  "description": "Tony Koop's maker portfolio: instrument design and independent build review, maker video curation, comparative engineering and simulation evidence, fabrication (CNC, laser, sheet-metal), live Fusion/SolidWorks CAD workflows, shop-floor planning, wildlife habitat, reverse engineering, sheet music, private invention packet prep, plus personal-practice skills for yoga sequencing, playlist building, idea capture, and energy-aware planning.",
   "author": {
     "name": "Tony Koop",
     "email": "tonykoop@gmail.com",
@@ -13,6 +13,7 @@
   "keywords": [
     "instrument-design",
     "instrument-reviewer",
+    "instrument-video-curator",
     "engineering-analysis",
     "maker",
     "cnc",

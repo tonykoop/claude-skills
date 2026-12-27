@@ -1,5 +1,9 @@
 # maker plugin — Changelog
 
+## 2.7.0 — 2026-12-26
+
+- Add instrument-video-curator 1.0.0 and route optional shop video discovery from instrument-maker 4.5.3.
+
 ## 2.6.0 — 2026-12-26
 
 - Add engineering-analysis 1.0.0 for study design, material comparisons and simulation evidence audits.

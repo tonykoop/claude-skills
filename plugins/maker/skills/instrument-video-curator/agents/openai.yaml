@@ -1,0 +1,4 @@
+interface:
+  display_name: "Instrument Video Curator"
+  short_description: "Find maker videos and build printable technique guides"
+  default_prompt: "Use $instrument-video-curator to find instrument-making demonstrations and curate a shop guide with creator links."

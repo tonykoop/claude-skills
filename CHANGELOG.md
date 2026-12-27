@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- Maker 2.7.0 adds instrument-video-curator for technique feeds and shop supplements.
 - Maker 2.6.0 adds engineering-analysis for comparative studies and per-claim evidence grades.
 - Maker 2.5.0 adds instrument-reviewer 1.0.0 for CAD and plan reviews in
   Claude and Codex. Instrument-maker 4.5.2 delegates independent audits of

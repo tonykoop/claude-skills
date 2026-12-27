@@ -1,5 +1,9 @@
 # Changelog — instrument-maker
 
+## v4.5.3 — 2026-12-26
+
+- Delegate technique video discovery for shop packets to instrument-video-curator.
+
 ## v4.5.2 — 2026-12-26
 
 - Route independent audits of existing designs to instrument-reviewer and keep internal risk checks in the packet creation workflow.

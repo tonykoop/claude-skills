@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch makers · Technique library</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183d36;background:#faf7ef;font:16px/1.52 system-ui,sans-serif}
+header{background:#163e37;color:#fffaf0;padding:36px 0}main,header>div{width:min(1080px,90vw);margin:auto}
+h1,h2,h3{font:normal clamp(40px,6vw,70px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:12px 0}
+h2{font-size:34px}h3{font-size:26px;margin-top:18px}header p{max-width:66ch}
+.eyebrow{color:#953e1e;text-transform:uppercase;font-size:12px;letter-spacing:.12em;font-weight:700}
+header .eyebrow{color:#ffd391}.tools,.search{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+input,select,button{font:inherit;padding:9px;border:1px solid;border-radius:5px;background:#fffaf0;color:#183d36;max-width:100%}
+.tools{margin:20px auto}button{cursor:pointer}output{font-size:14px}section{padding:22px 0;border-top:1px solid #ccc4ad;scroll-margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:16px}
+article{display:flex;flex-direction:column;align-items:start;background:#eee9d9;padding:22px;border-left:4px solid #c58148;overflow-wrap:anywhere}
+small{margin:auto 0 16px;color:#4d5b52}a{color:#125a51;font-weight:650;text-underline-offset:4px}
+.search{margin:16px 0 0;font-size:15px}.search span{margin-right:auto}.search b{font-weight:550}
+#badge{float:right;width:min(21vw,188px);margin:0 0 16px 16px}
+figure{margin:0;min-width:0}figure img{width:100%;height:210px;object-fit:contain;background:#eee9d9}
+figcaption{font-size:12px;overflow-wrap:anywhere}section{overflow-wrap:anywhere}
+@media(max-width:550px){#badge{width:74px}.tools input,.tools select{width:100%}}
+@media print{header,.tools{display:none}article{break-inside:avoid}a:after{content:" " attr(href);font:11px monospace}.search{display:none}}
+</style></head><body>
+<header><div>
+<svg id="badge" viewBox="0 0 180 150" aria-hidden="true" fill="none" stroke="#e7b675" stroke-width="2">
+<g transform="rotate(-14 90 75)"><rect x="12" y="16" width="156" height="118" rx="55"/>
+<ellipse cx="90" cy="75" rx="62" ry="58"/><circle cx="90" cy="75" r="47"/><circle cx="90" cy="75" r="39"/>
+<path d="M80 55L110 75L80 95Z" fill="#ffd391"/><path d="M90 9v18m0 96v18M21 75h21m96 0h21"/></g></svg>
+<div class="eyebrow">Instrument workshop · Technique library</div><h1>Watch makers</h1>
+<p>Find a step in another maker’s process. Each link credits the original creator. Listings are leads for further viewing. Check the method against your own plans and tools.</p>
+</div></header>
+<main><div class="tools"><label for="query">Find a technique</label>
+<input type="search" placeholder="Try stave or tuning" id="query">
+<select id="instrument" aria-label="Instrument"><option value="">All instruments</option></select>
+<button id="clear">Show all</button><output aria-live="polite"></output></div>
+<!--FEEDS-->
+</main><script>
+const sections=[...document.querySelectorAll('section')], select=document.querySelector('select'), input=document.querySelector('input');
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+for(const s of [...sections].sort((a,b)=>a.firstElementChild.textContent.localeCompare(b.firstElementChild.textContent))){
+ select.add(new Option(s.firstElementChild.textContent,s.id));
+}
+function show(){
+ let n=0,links=0;
+ for(const s of sections){
+  s.hidden=(select.value && select.value!==s.id)||!norm(s.textContent).includes(norm(input.value.trim()));
+  if(!s.hidden){n++;links+=Number(s.dataset.count)}
+ }
+ document.querySelector('output').textContent=n?n+(n===1?' design · ':' designs · ')+links+(links===1?' video link':' video links'):'No matches. Try Show all.';
+}
+function fromHash(){
+ select.value=sections.some(s=>s.id===location.hash.slice(1))?location.hash.slice(1):'';
+ input.value='';show();
+}
+select.onchange=()=>{location.hash=select.value;input.value='';show()};
+document.querySelector('button').onclick=()=>{location.hash='';fromHash();window.scrollTo(0,0)};
+input.oninput=show;window.onhashchange=fromHash;fromHash();
+</script></body></html>
