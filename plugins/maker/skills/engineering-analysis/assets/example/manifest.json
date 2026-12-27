@@ -1,0 +1,111 @@
+{
+  "schema_version": "0.1",
+  "design": {
+    "name": "Synthetic bar",
+    "revision": "A",
+    "configuration": "Uniform blank",
+    "readiness": "L0",
+    "units": "mm, kg, g",
+    "geometry_sha256": [
+      "0cd7af6a217089767e786f2adb1eaabaa3bbd083a5ecd25b5e60cb7aba479516"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "uniform",
+      "statement": "Uniform density",
+      "effect": "Mass scales with volume",
+      "status": "assumed"
+    }
+  ],
+  "materials": [
+    {
+      "id": "demo",
+      "name": "Synthetic material",
+      "symmetry": "isotropic",
+      "properties": {
+        "density": {
+          "value": 500,
+          "unit": "kg/m3",
+          "basis": "assumed",
+          "source": "Teaching example"
+        }
+      }
+    }
+  ],
+  "analyses": [
+    {
+      "id": "weigh",
+      "question": "Is nominal blank mass below 200 g?",
+      "method": "analytical",
+      "model": "400 x 45 x 20 mm times 500 kg/m3, converted to g",
+      "geometry_sha256": "0cd7af6a217089767e786f2adb1eaabaa3bbd083a5ecd25b5e60cb7aba479516",
+      "materials": [
+        "demo"
+      ],
+      "assumptions": [
+        "uniform"
+      ],
+      "solver": {
+        "name": "Arithmetic",
+        "version": "1",
+        "access": "hand_calculation"
+      },
+      "mesh": null,
+      "convergence": [],
+      "boundary_conditions": [],
+      "provenance": {
+        "origin": "calculated"
+      },
+      "results": [
+        {
+          "name": "mass",
+          "value": 180,
+          "unit": "g",
+          "file": "results.csv"
+        }
+      ],
+      "acceptance": [
+        {
+          "quantity": "mass",
+          "sense": "at_most",
+          "limit": 200,
+          "unit": "g",
+          "set_before_solving": true,
+          "outcome": "met"
+        }
+      ],
+      "credibility": {
+        "model_fit": 2,
+        "input_quality": 1,
+        "verification": 1,
+        "reproducibility": 2,
+        "validation": 0,
+        "uncertainty": 0,
+        "applicability": 1,
+        "overall": "E2",
+        "reasons": {
+          "input_quality": "Assumed density"
+        }
+      }
+    }
+  ],
+  "measurements": [],
+  "unavailable": [
+    "Physical specimen"
+  ],
+  "files": [
+    {
+      "path": "dimensions.csv",
+      "role": "geometry",
+      "origin": "authored",
+      "sha256": "0cd7af6a217089767e786f2adb1eaabaa3bbd083a5ecd25b5e60cb7aba479516"
+    },
+    {
+      "path": "results.csv",
+      "role": "result",
+      "origin": "calculated",
+      "sha256": "fe2f81f517a06df462b984a25567214da7046deaf2aea4db5a53d7fa6cf30962"
+    }
+  ]
+}

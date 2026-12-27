@@ -366,6 +366,15 @@ skills:
       v1.4.0 adds two-path SolidWorks live-CAD routing through hwe-solidworks
       MCP or in-process VBA-editor computer control with live-kernel evidence.
 
+  engineering-analysis:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/maker/skills/engineering-analysis
+    last_updated: 2026-12-26
+    status: active
+    notes: >-
+      Comparative studies and simulation evidence review for Claude and Codex.
+
   instrument-reviewer:
     canonical_version: 1.0.0
     runtime: shared
