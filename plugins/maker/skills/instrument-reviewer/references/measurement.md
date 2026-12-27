@@ -14,3 +14,13 @@ python scripts/inspect_packet.py --step instrument.step --pair 1.1 1.2 --section
 - Repeat --pair to measure selected occurrences. Report the selection. A zero gap alone includes touching and overlap. Common volume in mm³ is unavailable for non-solids. Thin slivers may need section inspection. --section returns world-axis section bounds or null if empty. They are extents, not wall thickness. For deeper measurements import geometry.py from the scripts directory and use inventory(path) for rows and the occurrence-to-shape map.
 - Status 0 means extraction succeeded. Status 1 means at least one input or measurement failed. Inspect the top-level errors object. Keys such as pair[2] and section[1] count requests of each kind from one. The inventory and successful results survive failed requests. Match results by ID and parameters, never by list position. Do not treat missing results as zero.
 - The inventory does not sweep motion, calculate tolerances, check every pair or interpret sound. Inspect invalid shapes, leaves without solids and blank pages. Store revision measurements alongside the review.
+
+## Named interface sweep
+
+For repeated hardware add `--interfaces interfaces.json` to a STEP inspection. Supply an array like this one.
+
+```json
+[{"group":"quinto","left":["Shell bolt"],"right":["Stave","Lug stave"],"margin_mm":1,"intent":"clearance"}]
+```
+
+Match an exact ancestor name and exact product names across all matching branches. Confirm counts, placement paths and simultaneous assembly states first. Repeat rules per size. Label intent as clearance, contact, press, stock, display or unknown. The margin expands the search by that distance per axis. Choose it to cover your required clearance and tolerance stack. Only candidates receive distance and common-volume checks. Review errors, exclusions, intended contacts and actual acceptance limits separately. Neither a zero common volume nor an empty sweep proves fit. A static sweep misses travel between poses.

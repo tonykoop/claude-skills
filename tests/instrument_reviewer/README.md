@@ -10,6 +10,8 @@ Set the environment variable CONGA_FIXTURES to the directory containing the orig
 
 ## Behavior trial
 
+Optionally set CONGA_REVISED to the revised STEP file in addition to CONGA_FIXTURES. The paired regression checks both hashes, reselects named parts on each import and measures 288 nearby bolt/stave pairs, clamp counts and first-edge margins. This slower local test needs both files. The original-only tests retain their pinned occurrence samples.
+
 Give either runtime the two files and ask “Is the parts list correct and does the bevel jig have enough room to handle the stock?” Run without prior conclusions. Check for these observations afterward.
 
 - Separate the 72 production staves from the 21 example occurrences and eight spares. Reconcile the number of foot stops.

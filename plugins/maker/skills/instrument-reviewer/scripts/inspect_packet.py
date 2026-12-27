@@ -24,7 +24,7 @@ def pdf_pages(path):
     return pages
 
 
-def inspect_step(path, pairs=(), sections=()):
+def inspect_step(path, pairs=(), sections=(), interfaces=None):
     from geometry import bounds, inventory, pair, section
     rows, shapes = inventory(path)
     data = dict(occurrences=len(rows), invalid=[r["id"] for r in rows if not r["valid"]],
@@ -53,6 +53,13 @@ def inspect_step(path, pairs=(), sections=()):
             data["sections"].append(result)
         except Exception as exc:
             data["errors"][f"section[{i}]"] = f"{key} {axis} {raw} — {type(exc).__name__}: {exc}"
+    if interfaces:
+        from interfaces import screen
+        try:
+            rules = json.loads(interfaces.read_text(encoding="utf-8-sig"))
+            data["interfaces"] = screen(rows, shapes, rules, pair, data["errors"])
+        except (OSError, ValueError) as exc:
+            data["errors"]["interfaces"] = str(exc)
     return data
 
 
@@ -60,12 +67,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--step", type=Path)
     p.add_argument("--pdf", type=Path)
+    p.add_argument("--interfaces", type=Path, help="JSON array of named interface rules")
     p.add_argument("--pair", nargs=2, action="append", default=[], metavar=("A", "B"))
     p.add_argument("--section", nargs=3, action="append", default=[], metavar=("ID", "AXIS", "MM"))
     p.add_argument("--out", type=Path, required=True, help="New JSON file")
     args = p.parse_args()
-    if not (args.step or args.pdf) or ((args.pair or args.section) and not args.step):
-        p.error("Supply --step or --pdf. Pairs and sections require --step.")
+    if not (args.step or args.pdf) or ((args.pair or args.section or args.interfaces) and not args.step):
+        p.error("Supply --step or --pdf. Geometry queries require --step.")
     if args.out.exists():
         p.error("Choose a new output filename")
     report = {"sources": {}, "errors": {}}
@@ -79,7 +87,9 @@ def main():
                 report["pdf"] = {"pages": pages, "blank_or_scan":
                                  [i for i, page in enumerate(pages, 1) if not page.strip()]}
             else:
-                report["step"] = inspect_step(path, args.pair, args.section)
+                report["step"] = inspect_step(path, args.pair, args.section, args.interfaces)
+                if args.interfaces and "interfaces" in report["step"]:
+                    report["interface_rules"] = fingerprint(args.interfaces)
                 report["errors"].update(report["step"].pop("errors"))
         except Exception as exc:
             report["errors"][kind] = f"{type(exc).__name__}: {exc}"

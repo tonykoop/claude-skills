@@ -18,7 +18,7 @@ def content(obj, fields):
         require(isinstance(obj.get(k), str) and obj[k].strip(), f"Missing text for {k}")
 
 
-def validate(doc):
+def validate(doc, legacy=False):
     require(isinstance(doc, dict), "Expected a review object")
     content(doc, ["instrument", "revision", "scope", "limitations", "next_test"])
     require(doc.get("maturity") in ("L0", "L1", "L2", "L3", "L4", "unknown"), "Invalid maturity")
@@ -40,6 +40,9 @@ def validate(doc):
         require(f.get("severity") in SEVERITY and f.get("status") in STATUSES, f"Bad rating {code}")
         if f["status"] == "resolved":
             content(f, ["retest"])
+            if not legacy:
+                content(f, ["retest_source"])
+                require(f["retest_source"] in doc["sources"], f"Unknown retest_source for {code}")
         index[code] = f
     return index
 
@@ -49,29 +52,63 @@ def fingerprints(doc):
     return {src["sha256"].lower() for src in doc["sources"].values()}
 
 
-def closure_flags(item, before, sources, prior_sources):
+def closure_flags(item, before, doc, previous, pending):
     if item["status"] != "resolved":
         return []
     flags = []
-    if not before or before["status"] != "resolved":
-        if not sources - prior_sources:
+    cited = doc["sources"][item["retest_source"]]["sha256"].lower()
+    prior_sources = fingerprints(previous)
+    if not before or before["status"] != "resolved" or pending:
+        if cited in prior_sources:
             flags.append("Closure without new source content. Verify independent retest evidence.")
-        if before and SEVERITY.index(item["severity"]) > SEVERITY.index(before["severity"]):
-            flags.append(f"Severity lowered at closure. Check the original {before['severity']} criteria.")
-    if before and sources != prior_sources and before.get("retest"):
+    if before and (pending or fingerprints(doc) != prior_sources) and before.get("retest"):
         normalize = lambda s: " ".join(s.casefold().split())
         if normalize(before["retest"]) == normalize(item["retest"]):
             flags.append("Retest reused after source changes. Repeat the check on this revision.")
     return flags
 
 
-def render(doc, previous=None):
+def assess(doc, history):
+    """Replay oldest first. Omitted findings retain their last observation and criteria."""
+    seen, baseline, pending = {}, {}, {}
+    previous = None
+    for revision in [*history, doc]:
+        items = validate(revision, legacy=revision is not doc)
+        require(revision["instrument"] == doc["instrument"], "Different instrument identifiers")
+        for code, item in items.items():
+            before = seen.get(code)
+            if item["status"] != "resolved":
+                baseline.setdefault(code, item)
+                pending.pop(code, None)
+            else:
+                if previous is None or "retest_source" not in item:
+                    flags = ["Unverified historical closure. Supply the open baseline or a fresh retest."]
+                else:
+                    content(item, ["retest_source"])
+                    require(item["retest_source"] in revision["sources"], f"Unknown retest_source for {code}")
+                    flags = closure_flags(item, before, revision, previous, code in pending)
+                if code in baseline:
+                    first = baseline[code]
+                    if SEVERITY.index(item["severity"]) > SEVERITY.index(first["severity"]):
+                        flags.append(f"Severity lowered at closure. Check the original {first['severity']} criteria.")
+                    if item["test"] != first["test"]:
+                        flags.append("Acceptance test changed. Reconcile with the original test.")
+                if flags:
+                    pending[code] = flags
+                else:
+                    pending.pop(code, None)
+            seen[code] = item
+        for code in seen.keys() - items.keys():
+            pending[code] = ["Missing from revision"]
+        previous = revision
+    return pending, {k: v for k, v in seen.items() if k not in items}
+
+
+def report(doc, history):
     current = validate(doc)
-    old = validate(previous) if previous is not None else {}
-    if previous is not None:
-        require(previous["instrument"] == doc["instrument"], "Different instrument identifiers")
-    missing = sorted(old.keys() - current.keys())
-    flagged = {}
+    previous = history[-1] if history else None
+    old = validate(previous, legacy=True) if history else {}
+    flagged, missing = assess(doc, history)
     lines = [f"# {doc['instrument']} · {doc['revision']}", "",
              f"**Evidence level {doc['maturity']}**", "", doc["scope"], "",
              "## Limits", "", doc["limitations"], ""]
@@ -83,8 +120,8 @@ def render(doc, previous=None):
         sources, prior_sources = fingerprints(doc), fingerprints(previous)
         if sources == prior_sources:
             lines.extend(["Source fingerprints unchanged.", ""])
-        for code in missing:
-            lines.append(f"- {code} · Unverified this round. Previously {old[code]['status']} — {old[code]['title']}")
+        for code, last in sorted(missing.items()):
+            lines.append(f"- {code} · Unverified this round. Last recorded as {last['status']} — {last['title']}")
         for code, item in current.items():
             if code in old:
                 before = old[code]
@@ -95,9 +132,8 @@ def render(doc, previous=None):
                     change += f". Previous evidence — {before['evidence']}"
             else:
                 change = "New finding"
-            flags = closure_flags(item, old.get(code), sources, prior_sources)
+            flags = flagged.get(code, [])
             if flags:
-                flagged[code] = flags
                 change += " · **CLOSURE NEEDS REVIEW**"
             lines.append(f"- {code} · {change}")
             for flag in flags:
@@ -112,29 +148,40 @@ def render(doc, previous=None):
 
     for item in sorted(current.values(), key=order):
         state = "closure needs review" if item["id"] in flagged else item["status"]
+        if not history and item["id"] in flagged:
+            lines.extend(["**CLOSURE NEEDS REVIEW**", *flagged[item["id"]], ""])
         lines.extend([f"## {item['id']} · {item['title']}", "",
                       f"**{item['severity'].upper()} · {state}** — {item['location']}", ""])
         for label, key in (("Evidence", "evidence"), ("Consequence", "impact"),
                            ("Revision", "action"), ("Acceptance test", "test"), ("Retest", "retest")):
             if item.get(key):
                 lines.extend([f"**{label}**  {item[key]}", ""])
+        if item["status"] == "resolved":
+            lines.extend([f"**Retest source**  {doc['sources'][item['retest_source']]['file']}", ""])
     lines.extend(["## Reviewed files", ""])
     for src in doc["sources"].values():
         lines.append(f"- {src['file']} · SHA-256 `{src['sha256']}`")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n", bool(flagged or missing)
+
+
+def render(doc, previous=None):
+    return report(doc, [previous] if previous is not None else [])[0]
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("ledger", type=Path)
-    p.add_argument("--previous", type=Path)
+    p.add_argument("--previous", type=Path, action="append", default=[], help="Repeat oldest first")
+    p.add_argument("--strict", action="store_true", help="Exit 3 on suspect closures or omitted IDs")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     try:
-        previous = json.loads(args.previous.read_text(encoding="utf-8-sig")) if args.previous else None
-        result = render(json.loads(args.ledger.read_text(encoding="utf-8-sig")), previous)
+        history = [json.loads(path.read_text(encoding="utf-8-sig")) for path in args.previous]
+        result, pending = report(json.loads(args.ledger.read_text(encoding="utf-8-sig")), history)
         with args.out.open("x", encoding="utf-8") as stream:
             stream.write(result)
+        if args.strict and pending:
+            raise SystemExit(3)
     except (ValueError, OSError) as exc:
         p.error(str(exc))
 

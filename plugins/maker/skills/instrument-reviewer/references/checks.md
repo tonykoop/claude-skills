@@ -23,3 +23,9 @@ Identify the vibrating element, supports, exciter, resonator and coupling. Check
 | Bars and tongues | Check support locations, grain or rolling direction, thickness distribution, coupled resonances and clearance under vibration. | Blank dimensions, tuning cuts, fundamental and partials, support and strike positions. |
 
 For a first article, name a control, the variable to change, the observation that would invalidate the design and the condition for stopping. Use prior maker build logs only when variant and construction match.
+
+## New hazards on revision
+
+Review every changed or added part as new before replaying prior findings. Inspect connecting parts, every size, transitions between operations and the complete assembly. Recheck swept clearances including weld beads, tool access, adjustment extremes and operator position. Look for risks introduced by the fix itself.
+
+Challenge the proposed load. Trace it from player or assembly input through attachments to supports. Compare intended use with plausible uneven tension, over-tightening, impact and handling. Identify what physically limits adjustment, what fails first and what the operator is exposed to. Check stability against tipping in use and during assembly with actual support footprints and mass distribution. Record unknown limits and require qualified review for consequential loads.

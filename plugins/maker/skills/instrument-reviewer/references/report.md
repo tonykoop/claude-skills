@@ -26,14 +26,16 @@ Lead with what can proceed and what needs correction. Give one or two things wor
 ```
 
 - Use **blocker** to hold the affected operation, **major** for likely rework, fit or performance concerns, **minor** for smaller corrections. Record uncertainty in evidence. Do not turn unknowns into confirmed failures.
-- Status is **open**, **needs-test**, **disputed** or **resolved**. For resolved items add a **retest** string with actual new evidence and where to find it. Use stable IDs across revisions. Keep each ledger. An absent ID is unverified, never an implicit fix.
+- Status is **open**, **needs-test**, **disputed** or **resolved**. For resolved items add a **retest** string with the method, actual result, revision and location, plus **retest_source** containing one exact key in sources, e.g. "bench". Keep all ledgers with stable IDs and the original acceptance test.
 - Maturity is L0 through L4 or unknown. Add a **physical_evidence** string for L2–L4 with a build record or measurement reference. A simulation cannot establish a bench result.
 
 ```sh
 python scripts/review.py review.json --out review.md
-python scripts/review.py revision.json --previous review.json --out changes.md
+python scripts/review.py C.json --previous A.json --previous B.json --strict --out changes.md
 ```
 
-Use --previous for revision checks. The report flags a new closure without any new source content, a severity downgrade at closure, and reused retest text after a fingerprint change. Renaming an input does not count as new content. A flag keeps the closure under review without rewriting the ledger. A zero exit code means the report was written.
+Supply the full history oldest first. Strict mode writes the report and exits 3 for omitted IDs or questionable closures, including unverified resolutions at the start of history. A missing or unknown current citation is an input error (2). A legacy ledger without citations can serve as history, with its closures pending. Exit 0 never implies a safe build or zero open findings.
+
+The cited file must have new content at closure, even if another file changed. Return to the original test and severity. Repeat retests when inputs change. A pending item needs fresh evidence and a new retest or explicit reopening. Renaming a source cannot establish new content. The script compares declared hashes. Independently verify the files, chronology and relevance.
 
 Check the original acceptance criteria against evidence for the affected part. Include a new measurement record in sources if the CAD stayed unchanged. Verify the relevant source actually changed and inspect the cited retest. Adding an unrelated file or rewording old text cannot establish a fix. Record unsupported closures as open or needs-test before handing the ledger forward.

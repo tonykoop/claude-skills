@@ -13,7 +13,8 @@ from unittest.mock import Mock, patch
 SCRIPTS = Path(__file__).resolve().parents[2] / "plugins/maker/skills/instrument-reviewer/scripts"
 sys.path.insert(0, str(SCRIPTS))
 import inspect_packet
-from review import render, validate
+from review import render, validate, report
+from interfaces import screen
 
 
 class RegistrationTests(unittest.TestCase):
@@ -65,14 +66,14 @@ class ReviewTests(unittest.TestCase):
         self.doc["findings"][0]["severity"] = "blocker"
         after = copy.deepcopy(self.doc)
         after["sources"] = {"drawing": {"file": "renamed.txt", "sha256": "A" * 64}}
-        after["findings"][0].update(status="resolved", severity="minor", retest="trust me")
+        after["findings"][0].update(status="resolved", severity="minor", retest="trust me", retest_source="drawing")
         report = render(after, self.doc)
         self.assertIn("Closure without new source content", report)
         self.assertIn("original blocker criteria", report)
         self.assertNotIn("MINOR · resolved", report)
 
     def test_reused_retest_after_changed_sources(self):
-        self.doc["findings"][0].update(status="resolved", retest="Measured 120 mm")
+        self.doc["findings"][0].update(status="resolved", retest="Measured 120 mm", retest_source="plan")
         after = copy.deepcopy(self.doc)
         after["sources"]["plan"]["sha256"] = "b" * 64
         after["findings"][0]["retest"] = "  measured   120 MM  "
@@ -83,9 +84,59 @@ class ReviewTests(unittest.TestCase):
     def test_new_measurement_can_resolve_unchanged_geometry(self):
         after = copy.deepcopy(self.doc)
         after["sources"]["bench"] = {"file": "measurements.csv", "sha256": "b" * 64}
-        after["findings"][0].update(status="resolved", retest="Measured 120 mm, bench row 3")
+        after["findings"][0].update(status="resolved", retest="Measured 120 mm, bench row 3", retest_source="bench")
         self.assertNotIn("CLOSURE NEEDS REVIEW", render(after, self.doc))
-        self.assertNotIn("CLOSURE NEEDS REVIEW", render(after, copy.deepcopy(after)))
+        self.assertFalse(report(copy.deepcopy(after), [self.doc, after])[1])
+
+    def test_unrelated_file_and_unverified_history(self):
+        b = copy.deepcopy(self.doc)
+        b["sources"]["extra"] = dict(file="photo", sha256="b"*64)
+        finding = b["findings"][0]
+        finding.update(status="resolved", retest="unchanged")
+        with self.assertRaisesRegex(ValueError, "retest_source"):
+            validate(b)
+        finding.update(retest_source="ghost")
+        with self.assertRaisesRegex(ValueError, "Unknown"):
+            validate(b)
+        finding.update(retest_source="plan")
+        self.assertTrue(report(b, [self.doc])[1])
+        c = copy.deepcopy(b)
+        self.assertTrue(report(c, [b])[1])
+        self.assertTrue(report(c, [self.doc, b])[1])
+        c["sources"]["plan"]["sha256"] = "c"*64
+        self.assertTrue(report(c, [self.doc, b])[1])
+        c["findings"][0]["retest"] = "Measured 120 mm at detail C3"
+        self.assertFalse(report(c, [self.doc, b])[1])
+        c["findings"][0]["test"] = "looks fine"
+        self.assertTrue(report(c, [self.doc, b])[1])
+
+    def test_strict_writes_report_and_keeps_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a, b, c, out = [root / n for n in ("a", "b", "c", "out")]
+            a.write_text(json.dumps(self.doc))
+            self.doc["findings"][0].update(status="resolved", retest="ok", retest_source="plan")
+            b.write_text(json.dumps(self.doc))
+            c.write_text(json.dumps(self.doc))
+            cmd = [sys.executable, str(SCRIPTS / "review.py"), c, "--strict",
+                   "--previous", a, "--previous", b, "--out", out]
+            self.assertEqual(subprocess.run(cmd).returncode, 3)
+            self.assertIn("CLOSURE NEEDS REVIEW", out.read_text(encoding="utf-8"))
+            self.doc["findings"].clear()
+            self.assertTrue(report(self.doc, [json.loads(a.read_text()), copy.deepcopy(self.doc)])[1])
+
+    def test_screen_filters_and_partial_failures(self):
+        rows = [dict(id=str(i), path=[group, name], product=name, valid=True, solids=1,
+                     bounds_mm=[x, 0, 0, x+1, 1, 1]) for i, (name, x, group) in enumerate([
+                         ("bar", 0, "A"), ("pad", 2, "A"), ("pad", 0, "B"),
+                         ("pad", 9, "A"), ("pad", 0, "A")])]
+        errors = {}
+        rule = dict(group="A", left=["bar"], right=["pad"], margin_mm=1, intent="contact")
+        measure = Mock(side_effect=[ValueError("bad kernel"), dict(gap_mm=0, common_mm3=1)])
+        checks = screen(rows, {r["id"]: r for r in rows}, [dict(rule, group="missing"), rule], measure, errors)
+        self.assertEqual(len(errors), 2)
+        self.assertEqual(checks[0]["excluded"], 1)
+        self.assertEqual(checks[0]["measurements"][0]["ids"], ["0", "4"])
 
     def test_partial_inventory_cli_without_ocp(self):
         geometry = Mock()
