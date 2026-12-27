@@ -16,6 +16,20 @@ import inspect_packet
 from review import render, validate
 
 
+class RegistrationTests(unittest.TestCase):
+    def test_author_and_reviewer_status(self):
+        # --strict checks the entire manifest, including skills outside the Maker root.
+        repo = Path(__file__).resolve().parents[2]
+        command = [sys.executable, "-B", "-S", "plugins/coding/skills/skills-meta/scripts/skills-meta.py",
+                   "--root", "plugins/maker/skills", "--manifest", "manifest.yaml", "--json"]
+        inventory = json.loads(subprocess.check_output(command, cwd=repo))
+        for name in ("instrument-maker", "instrument-reviewer"):
+            with self.subTest(skill=name):
+                records = [row for row in inventory["records"] if row["name"] == name]
+                self.assertEqual(len(records), 1, records)
+                self.assertEqual(records[0]["status"], "ok", records[0]["issues"])
+
+
 class ReviewTests(unittest.TestCase):
     def setUp(self):
         self.doc = dict(instrument="Bar", revision="A", scope="Length", limitations="No build",
