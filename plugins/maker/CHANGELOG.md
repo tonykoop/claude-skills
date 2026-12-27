@@ -1,5 +1,9 @@
 # maker plugin — Changelog
 
+## 2.6.0 — 2026-12-26
+
+- Add engineering-analysis 1.0.0 for study design, material comparisons and simulation evidence audits.
+
 ## 2.5.0 — 2026-12-26
 
 - Route independent audits from instrument-maker 4.5.2 to the new reviewer.
