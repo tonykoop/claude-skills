@@ -26,7 +26,10 @@ class RegistrationTests(unittest.TestCase):
         inventory = json.loads(subprocess.check_output(command, cwd=repo))
         for name in ("instrument-maker", "instrument-reviewer"):
             with self.subTest(skill=name):
-                records = [row for row in inventory["records"] if row["name"] == name]
+                # The manifest can also discover unrelated personal installations.
+                root = repo / "plugins/maker/skills"
+                records = [row for row in inventory["records"] if row["name"] == name
+                           and Path(row["path"]).is_relative_to(root)]
                 self.assertEqual(len(records), 1, records)
                 self.assertEqual(records[0]["status"], "ok", records[0]["issues"])
 

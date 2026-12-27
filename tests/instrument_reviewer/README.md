@@ -21,3 +21,7 @@ Give either runtime the two files and ask “Is the parts list correct and does 
 For revision review, try removing a prior observation and marking another resolved without a retest. The report must flag the omission and reject the missing retest. A claimed closure with unchanged files or reused retest after a change must remain under review. Inspect the source measurements because ledger validation cannot establish their truth.
 
 The instrument reviewer workflow runs the standard-library tests in test_review.py and checks both skill registrations. The native geometry test is skipped without Open CASCADE. The external conga suite runs locally.
+
+## Version 1.1
+
+The synthetic cases in test_verification.py cover stock, jig access, direction and contact, ideal acoustic estimates, source changes, incomplete coverage and revision identity. The Open CASCADE control rotates an asymmetric solid about an offset pivot, then tests gap, touch, interference and stock loss. Run the dependency-free suite with `python -B -S -m unittest discover -s tests/instrument_reviewer` and repeat with the native dependencies installed and without `-S`. Fixture-dependent tests skip unless explicitly configured.

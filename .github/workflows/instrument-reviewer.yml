@@ -21,4 +21,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Test registrations, revision tracking and partial inspection without native dependencies
-        run: python3 -B -S -m unittest discover -s tests/instrument_reviewer -p 'test_review.py' -v
+        run: python3 -B -S -m unittest discover -s tests/instrument_reviewer -p 'test_*.py' -v
