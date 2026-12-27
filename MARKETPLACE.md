@@ -4,7 +4,7 @@ A Claude Code plugin marketplace backed by this repo. Three first-class plugins:
 
 | Plugin | What it does | Skills |
 |---|---|---|
-| `maker` | Physical-world design and personal practice | instrument-maker, sheet-metal, maker-engineering, makerspace, laser-art, habitat-maker, reverse-engineer, sheet-music, yoga-sequencer, playlist-builder, idea-incubator, file-a-patent |
+| `maker` | Physical-world design and personal practice | instrument-maker, instrument-reviewer, sheet-metal, maker-engineering, makerspace, laser-art, habitat-maker, reverse-engineer, sheet-music, yoga-sequencer, playlist-builder, idea-incubator, file-a-patent |
 | `coding` | Engineering operations and developer tooling | tmux-sprint, sprint-supervisor, sprint-update, merge-review, run-swarm, run-benchmark, ci-triage, gh-fix-ci, source-citations, scaffold-hygiene, disk-cleanup, skills-meta, wrfcoin-heal, wrfcoin-mobile-dev, wrfcoin-testnet-tdd, wrfcoin-sync-diagnosis, wrfcoin-release-support, wrfcoin-windows-preview, wrfcoin-launch-contract-review |
 | `studiopipeline` | StudioPipeline hardware-engineering / dogfood workflow (MakerBench, hwe) | authored in the standalone [`tonykoop/StudioPipeline`](https://github.com/tonykoop/StudioPipeline) repo — this marketplace references it as the canonical source |
 
@@ -101,8 +101,9 @@ claude-skills/
 |   |   |-- .codex-plugin/plugin.json
 |   |   `-- skills/
 |   |       |-- instrument-maker/
+|   |       |-- instrument-reviewer/
 |   |       |-- sheet-metal/
-|   |       `-- ... (12 skills)
+|   |       `-- ...
 |   `-- coding/
 |       |-- .claude-plugin/plugin.json
 |       |-- .codex-plugin/plugin.json

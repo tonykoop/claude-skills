@@ -1,7 +1,7 @@
 {
   "name": "maker",
-  "version": "1.7.0",
-  "description": "Tony Koop's maker portfolio: instrument design, fabrication (CNC, laser, sheet-metal), live Fusion/SolidWorks CAD workflows, shop-floor planning, wildlife habitat, reverse engineering, sheet music, private invention packet prep, plus personal-practice skills for yoga sequencing, playlist building, idea capture, and energy-aware planning.",
+  "version": "2.5.0",
+  "description": "Tony Koop's maker portfolio: instrument design and independent build review, fabrication (CNC, laser, sheet-metal), live Fusion/SolidWorks CAD workflows, shop-floor planning, wildlife habitat, reverse engineering, sheet music, private invention packet prep, plus personal-practice skills for yoga sequencing, playlist building, idea capture, and energy-aware planning.",
   "author": {
     "name": "Tony Koop",
     "email": "tonykoop@gmail.com",
@@ -12,6 +12,7 @@
   "license": "MIT",
   "keywords": [
     "instrument-design",
+    "instrument-reviewer",
     "maker",
     "cnc",
     "laser",
@@ -28,7 +29,7 @@
   "interface": {
     "displayName": "Maker",
     "shortDescription": "Physical-world design, fabrication, music, habitat, invention packet, and practice skills.",
-    "longDescription": "A bundled maker toolkit for instrument design, fabrication planning, CNC and laser workflows, sheet metal, habitat projects, reverse engineering, sheet music, private invention packet prep, yoga sequencing, playlists, and idea capture. Live-CAD skills prefer authenticated hwe Fusion/SolidWorks MCP tools and retain VBA-editor computer control as the native fallback.",
+    "longDescription": "A bundled maker toolkit for instrument design and independent CAD review, fabrication planning, CNC and laser workflows, sheet metal, habitat projects, reverse engineering, sheet music, private invention packet prep, yoga sequencing, playlists, and idea capture. Live-CAD skills prefer authenticated hwe Fusion/SolidWorks MCP tools and retain VBA-editor computer control as the native fallback.",
     "developerName": "Tony Koop",
     "category": "Making",
     "capabilities": [
@@ -41,6 +42,7 @@
     "websiteURL": "https://github.com/tonykoop/claude-skills",
     "defaultPrompt": [
       "Design an instrument build packet.",
+      "Review my instrument CAD and build instructions.",
       "Plan a shop fabrication workflow.",
       "Prepare a private invention packet.",
       "Create a yoga class sequence."

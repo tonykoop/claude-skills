@@ -3,7 +3,7 @@
 # Update this file whenever a skill version is bumped, packaged, or deprecated.
 
 schema_version: 1
-last_updated: 2026-12-18
+last_updated: 2026-12-26
 
 install_roots:
   windows:
@@ -366,11 +366,21 @@ skills:
       v1.4.0 adds two-path SolidWorks live-CAD routing through hwe-solidworks
       MCP or in-process VBA-editor computer control with live-kernel evidence.
 
+  instrument-reviewer:
+    canonical_version: 1.0.0
+    runtime: shared
+    repo_path: plugins/maker/skills/instrument-reviewer
+    last_updated: 2026-12-26
+    status: active
+    notes: >-
+      Independent instrument review for Claude and Codex with STEP and PDF
+      inspection, revision comparisons and external conga regression tests.
+
   instrument-maker:
-    canonical_version: 4.5.1
+    canonical_version: 4.5.2
     runtime: shared
     repo_path: plugins/maker/skills/instrument-maker
-    last_updated: 2026-12-12
+    last_updated: 2026-12-26
     status: active
     notes: |
       Official public invocation and repo path are now instrument-maker. The

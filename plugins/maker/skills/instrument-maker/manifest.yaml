@@ -1,10 +1,10 @@
-# Instrument Maker — Skill Manifest (v4.5.1)
+# Instrument Maker — Skill Manifest (v4.5.2)
 # Tier 4 #15 from the v4 brainstorm: structured discoverability so an agent
 # can read this manifest first, decide what to load, and skip the prose.
 # SKILL.md is still the human-readable orchestrator; this is its index.
 
 name: instrument-maker
-version: 4.5.1
+version: 4.5.2
 display_name: Instrument Maker
 legacy_alias: instrument-maker-v4
 lineage: >-
@@ -41,7 +41,7 @@ triggers:
     - "what bits do I need for [operation]"
     - "publish a build-log page"
     - "record a measurement"
-    - "audit this design"
+    - "check failure modes while drafting this build packet"
     - "run guided design intake"
     - "generate a CNC operation plan"
     - "generate a Wolfram packet"
@@ -64,7 +64,7 @@ specialists:
     when: "Quality-gate enforcement, packet completeness, iterate-fix loop"
   - id: red-team
     path: agents/specialists/red-team.md
-    when: "Failure modes, structural minimums, ergonomic checks, risks.md"
+    when: "Internal risk checks during packet creation. Prefer instrument-reviewer for independent audits of existing designs."
 
 # References — load only the ones that match the current task.
 references:
