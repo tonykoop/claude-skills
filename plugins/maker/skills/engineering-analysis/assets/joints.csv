@@ -1,0 +1,3 @@
+pair_id,connection,stock_id,moisture_pct,grain_direction,member_mm,hole_mm,edge_distance_mm,fastener_spec,preload_or_cure,fixture_id,load_direction,load_N,slip_mm,residual_mm,damage,cycles,notes
+01,bolt,,,,,,,,,,,,,,,,
+01,dowel,,,,,,,,,,,,,,,,

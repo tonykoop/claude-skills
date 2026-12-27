@@ -1,0 +1,62 @@
+{
+  "bar": {
+    "length_mm": 400,
+    "width_mm": 45,
+    "depth_mm": 20,
+    "options": [
+      {
+        "name": "Aromatic red cedar",
+        "kg_m3": 530,
+        "GPa": 6.07,
+        "basis": "https://www.wood-database.com/eastern-red-cedar/"
+      },
+      {
+        "name": "Douglas-fir",
+        "kg_m3": 510,
+        "GPa": 12.17,
+        "basis": "https://www.wood-database.com/douglas-fir/"
+      },
+      {
+        "name": "Ipe",
+        "kg_m3": 1050,
+        "GPa": 21.3,
+        "basis": "https://www.wood-database.com/ipe/"
+      }
+    ]
+  },
+  "ring": {
+    "mean_diameter_mm": 300,
+    "rod_mm": 8,
+    "options": [
+      {
+        "name": "Steel",
+        "kg_m3": 7850,
+        "GPa": 200,
+        "basis": "assumed generic steel"
+      },
+      {
+        "name": "Aluminum",
+        "kg_m3": 2700,
+        "GPa": 69,
+        "basis": "assumed generic aluminum"
+      }
+    ]
+  },
+  "string": {
+    "diameter_mm": 0.7,
+    "scale_mm": 650,
+    "hz": 196,
+    "options": [
+      {
+        "name": "Nylon",
+        "kg_m3": 1150,
+        "basis": "assumed solid monofilament"
+      },
+      {
+        "name": "Steel",
+        "kg_m3": 7850,
+        "basis": "assumed plain steel wire"
+      }
+    ]
+  }
+}
